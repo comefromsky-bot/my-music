@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的音樂</title>
+<style>
+  :root{
+    --bg:#120d24; --panel:rgba(30,20,60,.55); --line:rgba(255,255,255,.12); --text:#fff8f0; --dim:#c9bfe6;
+    --accent:#ff5fa2; --accent2:#ffb347; --accent-soft:rgba(255,95,162,.2);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+       height:100vh;display:grid;grid-template-rows:1fr auto;overflow:hidden;position:relative}
+  /* 流動的彩色光暈背景 */
+  .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;filter:blur(70px);opacity:.75}
+  .blobs i{position:absolute;width:45vmax;height:45vmax;border-radius:50%;animation:float 18s ease-in-out infinite alternate}
+  .blobs i:nth-child(1){background:var(--accent);top:-15%;left:-10%}
+  .blobs i:nth-child(2){background:var(--accent2);bottom:-20%;right:-10%;animation-delay:-6s}
+  .blobs i:nth-child(3){background:#4f7cff;top:30%;left:40%;width:35vmax;height:35vmax;animation-delay:-12s}
+  .blobs i:nth-child(4){background:#2ee6c5;bottom:-10%;left:10%;width:28vmax;height:28vmax;animation-delay:-3s}
+  @keyframes float{0%{transform:translate(0,0) scale(1)}50%{transform:translate(8vw,6vh) scale(1.15)}100%{transform:translate(-6vw,-4vh) scale(.9)}}
+  .blobs i{transition:background 1.2s}
+  main{display:grid;grid-template-columns:260px 1fr;min-height:0}
+  aside{background:var(--panel);backdrop-filter:blur(20px);border-right:1px solid var(--line);padding:24px 16px;overflow-y:auto}
+  h1{font-size:22px;letter-spacing:.05em;margin:0 8px 22px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,#ff5fa2,#ffb347,#2ee6c5,#4f7cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .label{font-size:12px;color:var(--dim);margin:0 8px 8px;letter-spacing:.1em}
+  .pl{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;cursor:pointer;transition:all .2s;margin-bottom:4px}
+  .pl .dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(135deg,var(--c1),var(--c2));flex-shrink:0;box-shadow:0 0 10px var(--c1)}
+  .pl:hover{background:rgba(255,255,255,.08)}
+  .pl.active{background:linear-gradient(90deg,var(--c1),var(--c2));color:#1a0f2e;font-weight:700;box-shadow:0 4px 18px -4px var(--c1)}
+  .pl.active .dot{background:#fff;box-shadow:none}
+  .pl .n{font-size:12px;opacity:.7;margin-left:auto}
+  .local-btn{margin:20px 8px 0;width:calc(100% - 16px);padding:10px;border:1px dashed rgba(255,255,255,.3);background:none;color:var(--dim);
+             border-radius:10px;cursor:pointer;font-size:13px}
+  .local-btn:hover{border-color:var(--accent);color:var(--accent)}
+  section{overflow-y:auto;padding:32px 40px}
+  .head{display:flex;gap:24px;align-items:flex-end;margin-bottom:28px}
+  .cover{width:160px;height:160px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));flex-shrink:0;
+         display:flex;align-items:center;justify-content:center;font-size:56px;color:#fff;overflow:hidden;
+         box-shadow:0 16px 40px -10px var(--accent);transition:all .6s}
+  .cover img{width:100%;height:100%;object-fit:cover}
+  .head h2{font-size:36px;margin-bottom:8px;font-weight:800}
+  .head p{color:var(--dim);font-size:14px;line-height:1.6}
+  .play-all{margin-top:14px;padding:10px 24px;border:none;border-radius:22px;background:linear-gradient(90deg,var(--accent),var(--accent2));
+            color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 20px -6px var(--accent);transition:transform .15s}
+  .play-all:hover{transform:scale(1.05)}
+  table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
+  th{text-align:left;color:var(--dim);font-weight:400;font-size:12px;padding:6px 14px}
+  td{padding:12px 14px;background:rgba(255,255,255,.05);transition:background .15s}
+  td:first-child{border-radius:10px 0 0 10px} td:last-child{border-radius:0 10px 10px 0}
+  tr.track{cursor:pointer}
+  tr.track:hover td{background:rgba(255,255,255,.12)}
+  tr.track.playing td{background:var(--accent-soft);color:#fff;font-weight:600}
+  tr.track.playing td.idx{color:var(--accent)}
+  td.idx{width:44px;font-weight:700;color:hsl(var(--h),90%,70%)} td.art{color:var(--dim)}
+  .empty{color:var(--dim);padding:40px 0;text-align:center;line-height:1.8}
+  footer{background:rgba(20,12,45,.7);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:14px 24px;display:grid;
+         grid-template-columns:1fr 2fr 1fr;align-items:center;gap:20px}
+  .now{display:flex;align-items:center;gap:12px;min-width:0}
+  .eq{display:flex;gap:3px;align-items:flex-end;height:22px;flex-shrink:0}
+  .eq b{width:4px;border-radius:2px;background:linear-gradient(var(--accent2),var(--accent));height:30%}
+  body.playing .eq b{animation:eq .9s ease-in-out infinite alternate}
+  .eq b:nth-child(2){animation-delay:-.3s!important} .eq b:nth-child(3){animation-delay:-.6s!important} .eq b:nth-child(4){animation-delay:-.15s!important}
+  @keyframes eq{0%{height:20%}100%{height:100%}}
+  .now .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .now .a{font-size:12px;color:var(--dim);margin-top:3px}
+  .ctrl{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .btns{display:flex;gap:18px;align-items:center}
+  .btns button{background:none;border:none;color:var(--text);cursor:pointer;font-size:18px;opacity:.85}
+  .btns button:hover{opacity:1;color:var(--accent2)}
+  .btns button.on{color:var(--accent)}
+  .btns .main{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+              font-size:16px;opacity:1;box-shadow:0 4px 16px -4px var(--accent)}
+  .btns .main:hover{color:#fff;transform:scale(1.08)}
+  .bar{display:flex;align-items:center;gap:10px;width:100%;font-size:11px;color:var(--dim)}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:5px;border-radius:3px;cursor:pointer;
+    background:linear-gradient(90deg,var(--accent),var(--accent2)) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.15)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 8px var(--accent)}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:#fff}
+  .vol{display:flex;align-items:center;gap:8px;justify-content:flex-end;color:var(--dim)}
+  .vol input{max-width:110px}
+  @media (max-width:760px){
+    main{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    aside{border-right:none;border-bottom:1px solid var(--line);padding:14px;display:flex;gap:8px;overflow-x:auto;align-items:center}
+    aside h1,aside .label{display:none}
+    #lists{display:flex;gap:8px;flex-shrink:0}
+    .pl{flex-shrink:0;padding:8px 14px;margin:0} .pl .n{display:none}
+    .local-btn{margin:0;width:auto;flex-shrink:0;white-space:nowrap;padding:8px 12px}
+    section{padding:20px}
+    .cover{width:96px;height:96px;font-size:34px;border-radius:14px} .head h2{font-size:24px}
+    td.art,th.art{display:none}
+    footer{grid-template-columns:1fr;gap:10px} .vol{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i><i></i></div>
+<main>
+  <aside id="side">
+    <h1>♪ 我的<span>音樂</span></h1>
+    <div class="label">歌單</div>
+    <div id="lists"></div>
+    <button class="local-btn" id="localBtn">＋ 播放電腦裡的音樂</button>
+    <input type="file" id="localFiles" accept="audio/*" multiple hidden>
+  </aside>
+  <section>
+    <div class="head">
+      <div class="cover" id="cover">♪</div>
+      <div>
+        <h2 id="plName">載入中…</h2>
+        <p id="plDesc"></p>
+        <button class="play-all" id="playAll">▶ 全部播放</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>歌名</th><th class="art">演出者</th></tr></thead>
+      <tbody id="tracks"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+</main>
+
+<footer>
+  <div class="now"><div class="eq"><b></b><b></b><b></b><b></b></div><div style="min-width:0"><div class="t" id="nowT">尚未播放</div><div class="a" id="nowA"></div></div></div>
+  <div class="ctrl">
+    <div class="btns">
+      <button id="shuffle" title="隨機播放">⤮</button>
+      <button id="prev" title="上一首">⏮</button>
+      <button class="main" id="play" title="播放/暫停">▶</button>
+      <button id="next" title="下一首">⏭</button>
+      <button id="repeat" title="循環：關">↻</button>
+    </div>
+    <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="100" value="0" step="0.1"><span id="dur">0:00</span></div>
+  </div>
+  <div class="vol">🔈<input type="range" id="volume" min="0" max="1" step="0.01" value="0.8"></div>
+</footer>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const audio = $('audio');
+let playlists = [];      // 來自 playlists.json
+let viewIdx = 0;         // 目前畫面上的歌單
+let queue = [];          // 正在播放的歌曲清單
+let qPos = -1;           // 正在播放第幾首
+let queueFrom = null;    // 正在播放的是哪個歌單
+let shuffle = false, repeat = 0; // 0 關、1 整個歌單、2 單曲
+
+const PALETTE = [
+  ['#ff5fa2','#ffb347'], ['#4f7cff','#2ee6c5'], ['#a855f7','#ff5fa2'], ['#ff7a45','#ffd23f'],
+  ['#22d3ee','#a3e635'], ['#f43f5e','#a855f7'], ['#10b981','#4f7cff'], ['#fb923c','#f43f5e']
+];
+const colors = i => PALETTE[i % PALETTE.length];
+function applyTheme(i){
+  const [a,b] = colors(i), r = document.documentElement.style;
+  r.setProperty('--accent', a); r.setProperty('--accent2', b); r.setProperty('--accent-soft', a + '40');
+}
+const fmt = s => isFinite(s) ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}` : '0:00';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function load(){
+  try{
+    const r = await fetch('playlists.json', {cache:'no-cache'});
+    playlists = (await r.json()).playlists || [];
+  }catch(e){
+    playlists = [];
+    $('plName').textContent = '讀不到 playlists.json';
+    $('plDesc').textContent = '請用網址（GitHub Pages 或本機伺服器）開啟，直接雙擊 index.html 會被瀏覽器擋住。';
+  }
+  renderLists();
+  if (playlists.length) showList(0);
+}
+
+function renderLists(){
+  $('lists').innerHTML = playlists.map((p,i) =>
+    `<div class="pl ${i===viewIdx?'active':''}" data-i="${i}" style="--c1:${colors(i)[0]};--c2:${colors(i)[1]}"><span class="dot"></span>${esc(p.name)}<span class="n">${p.tracks.length}</span></div>`).join('');
+  document.querySelectorAll('.pl').forEach(el => el.onclick = () => showList(+el.dataset.i));
+}
+
+function showList(i){
+  viewIdx = i; renderLists(); applyTheme(i);
+  const p = playlists[i];
+  $('plName').textContent = p.name;
+  $('plDesc').textContent = (p.description ? p.description + ' · ' : '') + `${p.tracks.length} 首`;
+  $('cover').innerHTML = p.cover ? `<img src="${esc(p.cover)}" alt="">` : '♪';
+  $('tracks').innerHTML = p.tracks.map((t,j) =>
+    `<tr class="track" data-j="${j}" style="--h:${(j*47)%360}"><td class="idx">${j+1}</td><td>${esc(t.title)}</td><td class="art">${esc(t.artist||'')}</td></tr>`).join('');
+  $('empty').hidden = p.tracks.length > 0;
+  $('empty').textContent = '這個歌單還沒有歌。';
+  document.querySelectorAll('tr.track').forEach(tr => tr.onclick = () => startList(i, +tr.dataset.j));
+  markPlaying();
+}
+
+function startList(i, j=0){
+  queueFrom = i;
+  queue = [...playlists[i].tracks];
+  if (shuffle){ const first = queue.splice(j,1)[0]; queue.sort(()=>Math.random()-.5); queue.unshift(first); j = 0; }
+  playAt(j);
+}
+
+function playAt(j){
+  if (!queue.length) return;
+  qPos = (j + queue.length) % queue.length;
+  const t = queue[qPos];
+  audio.src = t.src;
+  audio.play().catch(()=>{});
+  $('nowT').textContent = t.title;
+  $('nowA').textContent = t.artist || '';
+  document.title = `${t.title} · 我的音樂`;
+  if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({title:t.title, artist:t.artist||''});
+  markPlaying();
+}
+
+function markPlaying(){
+  const cur = queue[qPos];
+  document.querySelectorAll('tr.track').forEach(tr => {
+    const t = playlists[viewIdx].tracks[+tr.dataset.j];
+    tr.classList.toggle('playing', queueFrom === viewIdx && cur && t.src === cur.src);
+  });
+}
+
+function next(auto=false){
+  if (repeat === 2 && auto){ audio.currentTime = 0; audio.play(); return; }
+  if (qPos === queue.length-1 && repeat === 0 && auto){ $('play').textContent='▶'; return; }
+  playAt(qPos+1);
+}
+
+// 控制按鈕
+$('play').onclick = () => {
+  if (!audio.src){ if (playlists[viewIdx]) startList(viewIdx); return; }
+  audio.paused ? audio.play() : audio.pause();
+};
+$('playAll').onclick = () => playlists[viewIdx] && startList(viewIdx);
+$('next').onclick = () => next();
+$('prev').onclick = () => audio.currentTime > 3 ? audio.currentTime = 0 : playAt(qPos-1);
+$('shuffle').onclick = e => { shuffle = !shuffle; e.target.classList.toggle('on', shuffle); };
+$('repeat').onclick = e => {
+  repeat = (repeat+1) % 3;
+  e.target.classList.toggle('on', repeat>0);
+  e.target.textContent = repeat === 2 ? '↻¹' : '↻';
+  e.target.title = ['循環：關','循環：整個歌單','循環：單曲'][repeat];
+};
+$('volume').oninput = e => { audio.volume = e.target.value; e.target.style.setProperty('--p', e.target.value*100+'%'); };
+$('volume').style.setProperty('--p','80%');
+audio.volume = 0.8;
+$('seek').oninput = e => { if (audio.duration) audio.currentTime = e.target.value/100*audio.duration; };
+audio.onplay = () => { $('play').textContent = '❚❚'; document.body.classList.add('playing'); };
+audio.onpause = () => { $('play').textContent = '▶'; document.body.classList.remove('playing'); };
+audio.onended = () => next(true);
+audio.ontimeupdate = () => {
+  $('cur').textContent = fmt(audio.currentTime);
+  $('dur').textContent = fmt(audio.duration);
+  if (audio.duration){ const v = audio.currentTime/audio.duration*100; $('seek').value = v; $('seek').style.setProperty('--p', v+'%'); }
+};
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && e.target.tagName !== 'INPUT'){ e.preventDefault(); $('play').click(); }
+});
+if ('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('nexttrack', () => next());
+  navigator.mediaSession.setActionHandler('previoustrack', () => playAt(qPos-1));
+}
+
+// 臨時播放電腦裡的音樂（只在自己的瀏覽器，不會上傳）
+$('localBtn').onclick = () => $('localFiles').click();
+$('localFiles').onchange = e => {
+  const files = [...e.target.files];
+  if (!files.length) return;
+  const tracks = files.map(f => ({title: f.name.replace(/\.[^.]+$/,''), artist:'本機檔案', src: URL.createObjectURL(f)}));
+  let i = playlists.findIndex(p => p.local);
+  if (i < 0){ playlists.push({name:'本機暫存', description:'只在這個分頁，重新整理就會消失', local:true, tracks:[]}); i = playlists.length-1; }
+  playlists[i].tracks.push(...tracks);
+  showList(i);
+};
+
+load();
+</script>
+</body>
+</html>

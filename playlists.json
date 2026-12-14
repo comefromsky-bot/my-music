@@ -1,0 +1,26 @@
+{
+  "playlists": [
+    {
+      "name": "放鬆",
+      "description": "",
+      "cover": "",
+      "tracks": [
+        {
+          "title": "Horizon Lift",
+          "artist": "",
+          "src": "music/%E6%94%BE%E9%AC%86/Horizon%20Lift.mp3"
+        },
+        {
+          "title": "Horizon's Call",
+          "artist": "",
+          "src": "music/%E6%94%BE%E9%AC%86/Horizon%27s%20Call.mp3"
+        },
+        {
+          "title": "Peaceful Train Journey 2",
+          "artist": "",
+          "src": "music/%E6%94%BE%E9%AC%86/Peaceful%20Train%20Journey%202.mp3"
+        }
+      ]
+    }
+  ]
+}
