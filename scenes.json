@@ -70,6 +70,31 @@
       "small": "scenes/scene-mxpb7dh2-small.jpg",
       "overlay": "light",
       "position": "center"
+    },
+    {
+      "name": "異世界旅行",
+      "image": "scenes/scene-mxpb8ok5.jpg",
+      "small": "scenes/scene-mxpb8ok5-small.jpg",
+      "overlay": "light",
+      "position": "center",
+      "palette": [
+        [
+          "#22c55e",
+          "#a3e635"
+        ],
+        [
+          "#10b981",
+          "#5eead4"
+        ],
+        [
+          "#65a30d",
+          "#facc15"
+        ],
+        [
+          "#14b8a6",
+          "#86efac"
+        ]
+      ]
     }
   ]
 }
