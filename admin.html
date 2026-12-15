@@ -74,6 +74,18 @@
   #log{margin-top:12px;font-size:13px;line-height:1.8;color:var(--dim);max-height:220px;overflow:auto}
   #log .ok{color:var(--ok)} #log .bad{color:var(--bad)}
   .hidden{display:none!important}
+  .wrap + .wrap{margin-top:-62px}
+  .scenes{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+  .sc{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);padding:8px 10px;border-radius:12px}
+  .sc img{width:84px;height:48px;object-fit:cover;border-radius:8px;background:#222;flex-shrink:0}
+  .sc .nm{flex:1;min-width:0;font-size:14px}
+  .sc .nm small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+  .sc .tag{font-size:11px;padding:2px 8px;border-radius:10px;background:linear-gradient(90deg,var(--a),var(--b));color:#fff;margin-left:6px}
+  .sc .mini{padding:5px 10px;font-size:12px;font-weight:500}
+  .sc.del{opacity:.4} .sc.del .nm{text-decoration:line-through}
+  #scPrev{width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:10px;display:none}
+  .sw{display:inline-flex;gap:3px;vertical-align:middle;margin-left:6px}
+  .sw i{width:12px;height:12px;border-radius:50%;display:inline-block}
   @media(max-width:640px){.wrap{padding:22px 14px 60px}.card{padding:16px}.grid{grid-template-columns:1fr}
     .song{grid-template-columns:20px 1fr 1fr 26px;gap:6px}.song .sz{display:none}
     input[type=text],input[type=password],select,textarea{font-size:16px}#drop{padding:26px 14px}}
@@ -141,6 +153,26 @@
   </div>
 </div>
 
+<div class="wrap" style="padding-top:0">
+  <div class="card" id="sceneCard">
+    <h2><span class="num">5</span>情境（網頁背景）</h2>
+    <div class="scenes" id="sceneList"><p class="small">連線後會顯示。</p></div>
+    <div class="grid">
+      <div><label>新情境名稱（可以加表情符號）</label><input type="text" id="scName" placeholder="例如：🌊 海邊午後"></div>
+      <div><label>背景圖片（jpg / png / webp，手機照片也可以）</label><input type="file" id="scFile" accept="image/*" style="font-size:13px;color:var(--dim)"></div>
+      <div><label>文字底色</label><select id="scOverlay"><option value="light">淡（圖片比較亮、想多看到風景）</option><option value="dark">深（圖片很花、文字不好讀時）</option></select></div>
+      <div><label>按鈕配色</label><select id="scPalette"></select></div>
+    </div>
+    <img id="scPrev" alt="">
+    <div class="row">
+      <button class="btn" id="scGo" disabled>💾 儲存情境變更</button>
+      <span class="small" id="scSummary"></span>
+    </div>
+    <div class="prog" id="scProg"><i></i></div>
+    <div id="scLog" style="margin-top:12px;font-size:13px;line-height:1.8;color:var(--dim)"></div>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 const PALETTE = ['#ff5fa2','#4f7cff','#a855f7','#ff7a45','#22d3ee','#f43f5e','#10b981','#fb923c'];
@@ -200,10 +232,11 @@ async function connect(){
       if (!String(e.message).startsWith('404')) throw e;
       data = {playlists: []};
     }
+    await loadScenes();
     connected = true; toDelete.clear(); moves.clear();
     setStatus(`✓ 已連線：${cfg.owner}/${cfg.repo}`, 'ok');
     $('logout').classList.remove('hidden');
-    renderTargets(); renderLists(); refresh();
+    renderTargets(); renderLists(); refresh(); scRefresh();
   }catch(e){
     connected = false; setStatus('✗ ' + e.message, 'bad'); refresh();
   }
@@ -214,7 +247,7 @@ $('connect').onclick = connect;
 $('logout').onclick = () => {
   try{ localStorage.removeItem('music-admin'); }catch(e){}
   $('token').value = ''; connected = false; data = {playlists:[]};
-  $('logout').classList.add('hidden'); setStatus('已登出'); renderTargets(); renderLists(); refresh();
+  sceneData = {scenes:[]}; renderScenes(); $('logout').classList.add('hidden'); setStatus('已登出'); renderTargets(); renderLists(); refresh();
 };
 
 // ---------- 加歌 ----------
@@ -437,7 +470,143 @@ $('go').onclick = async () => {
   refresh();
 };
 
-loadCfg(); renderTargets(); refresh();
+// ---------- 情境 ----------
+const PALETTES = {
+  '':        {name:'彩色（預設）', c:null, show:['#ff5fa2','#4f7cff','#a855f7','#22d3ee']},
+  gold:      {name:'金色水墨', c:[['#d4a24c','#f3d98b'],['#b8860b','#e8c07a'],['#c9a86a','#8fa89b'],['#e0b05a','#c97b4a']]},
+  sakura:    {name:'櫻花粉', c:[['#f472b6','#fbcfe8'],['#fb7185','#fda4af'],['#e879f9','#f9a8d4'],['#f9a8d4','#fde68a']]},
+  night:     {name:'夜晚藍紫', c:[['#6366f1','#a78bfa'],['#3b82f6','#22d3ee'],['#8b5cf6','#ec4899'],['#0ea5e9','#6366f1']]},
+  forest:    {name:'森林綠', c:[['#22c55e','#a3e635'],['#10b981','#5eead4'],['#65a30d','#facc15'],['#14b8a6','#86efac']]},
+  sunset:    {name:'夕陽橘', c:[['#f97316','#fbbf24'],['#ef4444','#f97316'],['#f59e0b','#fde047'],['#fb7185','#fb923c']]}
+};
+$('scPalette').innerHTML = Object.entries(PALETTES).map(([k,v]) =>
+  `<option value="${k}">${v.name}</option>`).join('');
+
+let sceneData = {scenes: []};
+let sceneDel = new Set();     // 要刪除的情境 index
+let sceneDefault = null;      // 要設為預設的 index
+
+async function loadScenes(){
+  try{
+    const r = await gh(`/contents/scenes.json?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, {headers:{Accept:'application/vnd.github.raw+json'}});
+    sceneData = JSON.parse(await r.text());
+    if (!Array.isArray(sceneData.scenes)) sceneData = {scenes: []};
+  }catch(e){
+    if (!String(e.message).startsWith('404')) throw e;
+    sceneData = {scenes: []};
+  }
+  sceneDel.clear(); sceneDefault = null; renderScenes();
+}
+function renderScenes(){
+  const list = sceneData.scenes;
+  if (!list.length){ $('sceneList').innerHTML = '<p class="small">還沒有情境，從下面加第一個吧。</p>'; scRefresh(); return; }
+  $('sceneList').innerHTML = list.map((sc,i) => {
+    const isDef = sceneDefault === null ? i === 0 : sceneDefault === i;
+    const pal = sc.palette ? `<span class="sw">${sc.palette.slice(0,4).map(c => `<i style="background:${c[0]}"></i>`).join('')}</span>` : '';
+    return `<div class="sc ${sceneDel.has(i)?'del':''}">
+      <img src="${esc(sc.small || sc.image)}" alt="" onerror="this.style.visibility='hidden'">
+      <div class="nm">${esc(sc.name)}${isDef ? '<span class="tag">預設</span>' : ''}<small>文字底色：${sc.overlay==='dark'?'深':'淡'}${pal}</small></div>
+      ${isDef || sceneDel.has(i) ? '' : `<button class="ghost mini" data-def="${i}">設為預設</button>`}
+      <button class="x" data-scdel="${i}" title="刪除">✕</button></div>`;
+  }).join('');
+  $('sceneList').querySelectorAll('[data-def]').forEach(b => b.onclick = () => { sceneDefault = +b.dataset.def; renderScenes(); });
+  $('sceneList').querySelectorAll('[data-scdel]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.scdel; sceneDel.has(i) ? sceneDel.delete(i) : sceneDel.add(i);
+    if (sceneDel.has(sceneDefault)) sceneDefault = null; renderScenes();
+  });
+  scRefresh();
+}
+function scRefresh(){
+  const hasNew = $('scFile').files.length > 0;
+  const needName = hasNew && !$('scName').value.trim();
+  const work = hasNew || sceneDel.size || (sceneDefault !== null && sceneDefault !== 0);
+  $('scGo').disabled = !connected || !work || needName;
+  const parts = [];
+  if (!connected) parts.push('請先在第 1 步連線');
+  if (hasNew) parts.push('新增 1 個情境');
+  if (sceneDel.size) parts.push(`刪除 ${sceneDel.size} 個`);
+  if (sceneDefault !== null && sceneDefault !== 0) parts.push('變更預設');
+  if (needName) parts.push('（請填情境名稱）');
+  $('scSummary').textContent = parts.join('、');
+}
+$('scName').oninput = scRefresh;
+$('scFile').onchange = () => {
+  const f = $('scFile').files[0];
+  if (f){ $('scPrev').src = URL.createObjectURL(f); $('scPrev').style.display = 'block';
+          if (!$('scName').value.trim()) $('scName').value = f.name.replace(/\.[^.]+$/, ''); }
+  else $('scPrev').style.display = 'none';
+  scRefresh();
+};
+
+// 縮圖：瀏覽器支援就存 webp，否則 jpg（舊版 Safari）
+function loadImg(file){
+  return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('這張圖片讀不出來，請換 jpg 或 png')); im.src = URL.createObjectURL(file); });
+}
+function resize(im, max, q){
+  const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(b => {
+    if (b && b.type === 'image/webp') ok(b); else c.toBlob(ok, 'image/jpeg', 0.85);
+  }, 'image/webp', q));
+}
+function scLog(t, cls=''){ $('scLog').insertAdjacentHTML('beforeend', `<div class="${cls}" style="${cls==='ok'?'color:var(--ok)':cls==='bad'?'color:var(--bad)':''}">${esc(t)}</div>`); }
+function scProg(v){ $('scProg').style.display = 'block'; $('scProg').firstElementChild.style.width = v + '%'; }
+
+$('scGo').onclick = async () => {
+  $('scGo').disabled = true; $('scLog').innerHTML = ''; scProg(5);
+  try{
+    const tree = [];
+    let list = sceneData.scenes.map((sc,i) => ({sc, i}));
+    // 刪除
+    for (const {sc,i} of list) if (sceneDel.has(i))
+      for (const pth of new Set([sc.image, sc.small])) if (pth && pth.startsWith('scenes/')) tree.push({path:decPath(pth), mode:'100644', type:'blob', sha:null});
+    if (sceneDel.size) scLog(`🗑 刪除 ${sceneDel.size} 個情境`);
+    // 預設排第一
+    if (sceneDefault !== null){ const d = list.find(x => x.i === sceneDefault); list = [d, ...list.filter(x => x !== d)]; }
+    let scenes = list.filter(x => !sceneDel.has(x.i)).map(x => x.sc);
+
+    // 新增
+    const f = $('scFile').files[0];
+    if (f){
+      scLog('🖼 壓縮圖片…');
+      const im = await loadImg(f);
+      const big = await resize(im, 2400, 0.8), small = await resize(im, 1200, 0.78);
+      const ext = big.type === 'image/webp' ? '.webp' : '.jpg';
+      const id = 'scene-' + Date.now().toString(36);
+      scLog(`⬆ 上傳中（${Math.round((big.size + small.size)/1024)} KB）…`); scProg(30);
+      const up = async (blob) => (await (await gh('/git/blobs', {method:'POST', body:JSON.stringify({content: await toB64(blob), encoding:'base64'})})).json()).sha;
+      const shaBig = await up(big); scProg(55);
+      const shaSmall = await up(small); scProg(75);
+      tree.push({path:`scenes/${id}${ext}`, mode:'100644', type:'blob', sha:shaBig},
+                {path:`scenes/${id}-small${ext}`, mode:'100644', type:'blob', sha:shaSmall});
+      const sc = {name:$('scName').value.trim(), image:`scenes/${id}${ext}`, small:`scenes/${id}-small${ext}`,
+                  overlay:$('scOverlay').value, position:'center'};
+      const pal = PALETTES[$('scPalette').value]; if (pal && pal.c) sc.palette = pal.c;
+      scenes.push(sc);
+    }
+
+    const next = {scenes};
+    tree.push({path:'scenes.json', mode:'100644', type:'blob', content: JSON.stringify(next, null, 2)});
+    scLog('📝 更新情境清單…');
+    const ref = await (await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`)).json();
+    const head = await (await gh(`/git/commits/${ref.object.sha}`)).json();
+    const newTree = await (await gh('/git/trees', {method:'POST', body:JSON.stringify({base_tree:head.tree.sha, tree})})).json();
+    const commit = await (await gh('/git/commits', {method:'POST', body:JSON.stringify({message: f ? `新增情境「${$('scName').value.trim()}」` : '更新情境', tree:newTree.sha, parents:[ref.object.sha]})})).json();
+    await gh(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, {method:'PATCH', body:JSON.stringify({sha:commit.sha})});
+    scProg(100);
+    sceneData = next; sceneDel.clear(); sceneDefault = null;
+    $('scFile').value = ''; $('scName').value = ''; $('scPrev').style.display = 'none'; $('scPalette').value = '';
+    renderScenes();
+    scLog('✓ 完成！約 1 分鐘後網站的「情境」選單就會出現變更（新圖片的預覽要等網站更新後才看得到）', 'ok');
+  }catch(e){
+    scLog('✗ 失敗：' + e.message + '（網站沒有被改動，可以再按一次）', 'bad');
+  }
+  scRefresh();
+};
+
+loadCfg(); renderTargets(); refresh(); scRefresh();
 </script>
 </body>
 </html>

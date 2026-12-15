@@ -307,8 +307,9 @@ async function loadScenes(){
   const box = $('scene').parentElement;
   if (!scenes.length){ box.hidden = true; return; }
   $('scene').innerHTML = scenes.map((sc,i) => `<option value="${i}">${esc(sc.name)}</option>`).join('');
-  let saved = 0; try{ saved = +(localStorage.getItem('music-scene') || 0); }catch(e){}
-  applyScene(saved < scenes.length ? saved : 0, false);
+  let saved = ''; try{ saved = localStorage.getItem('music-scene-name') || ''; }catch(e){}
+  const idx = scenes.findIndex(sc => sc.name === saved);
+  applyScene(idx >= 0 ? idx : 0, false);
 }
 function applyScene(i, animate = true){
   const sc = scenes[i]; if (!sc) return;
@@ -324,7 +325,7 @@ function applyScene(i, animate = true){
     bg.classList.remove('fade');
   };
   if (animate){ bg.classList.add('fade'); setTimeout(set, 300); } else set();
-  try{ localStorage.setItem('music-scene', String(i)); }catch(e){}
+  try{ localStorage.setItem('music-scene-name', sc.name); }catch(e){}
 }
 $('scene').onchange = e => applyScene(+e.target.value);
 
