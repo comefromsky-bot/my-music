@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="音樂後台">
+<meta name="theme-color" content="#120d24">
+<title>音樂管理後台</title>
+<style>
+  :root{--bg:#120d24;--card:rgba(30,20,60,.6);--line:rgba(255,255,255,.12);--text:#fff8f0;--dim:#c9bfe6;
+        --a:#ff5fa2;--b:#ffb347;--ok:#2ee6c5;--bad:#ff6b6b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;min-height:100vh}
+  .blobs{position:fixed;inset:0;z-index:-1;filter:blur(80px);opacity:.6;overflow:hidden}
+  .blobs i{position:absolute;border-radius:50%}
+  .blobs i:nth-child(1){background:var(--a);width:40vmax;height:40vmax;top:-15%;left:-10%}
+  .blobs i:nth-child(2){background:#4f7cff;width:35vmax;height:35vmax;bottom:-15%;right:-10%}
+  .blobs i:nth-child(3){background:var(--ok);width:25vmax;height:25vmax;top:40%;left:45%}
+  .wrap{max-width:860px;margin:0 auto;padding:32px 20px 80px}
+  h1{font-size:26px;font-weight:800;margin-bottom:6px}
+  h1 span{background:linear-gradient(90deg,var(--a),var(--b),var(--ok));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:24px}
+  .sub a{color:var(--b)}
+  .card{background:var(--card);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+  .card h2{font-size:17px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .card h2 .num{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));display:inline-flex;
+                align-items:center;justify-content:center;font-size:13px;color:#fff}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  label{display:block;font-size:12px;color:var(--dim);margin-bottom:5px}
+  input[type=text],input[type=password],select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+        background:rgba(0,0,0,.25);color:var(--text);font-size:14px;font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--b)}
+  select option{background:#221a3d}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  button{padding:10px 20px;border:none;border-radius:22px;cursor:pointer;font-weight:700;font-size:14px;font-family:inherit}
+  .btn{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;box-shadow:0 6px 20px -8px var(--a)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .ghost{background:rgba(255,255,255,.08);color:var(--text)}
+  .small{font-size:12px;color:var(--dim)}
+  .status{font-size:13px;margin-left:auto}
+  .status.ok{color:var(--ok)} .status.bad{color:var(--bad)}
+  #drop{border:2px dashed rgba(255,255,255,.3);border-radius:14px;padding:36px 20px;text-align:center;cursor:pointer;transition:all .2s}
+  #drop.over{border-color:var(--b);background:rgba(255,179,71,.1);transform:scale(1.01)}
+  #drop .big{font-size:40px;margin-bottom:8px}
+  .songs{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .song{display:grid;grid-template-columns:28px 1fr 1fr 70px 30px;gap:8px;align-items:center;background:rgba(255,255,255,.05);
+        padding:8px 10px;border-radius:10px}
+  .song .i{color:var(--b);font-weight:700;text-align:center}
+  .song input{padding:7px 10px;font-size:13px}
+  .song .sz{font-size:12px;color:var(--dim);text-align:right}
+  .song .sz.warn{color:var(--bad)}
+  .x{background:none;color:var(--dim);font-size:18px;padding:0;border-radius:0}
+  .x:hover{color:var(--bad)}
+  .pl{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  .pl summary{padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none}
+  .pl summary::-webkit-details-marker{display:none}
+  .pl summary .dot{width:12px;height:12px;border-radius:50%}
+  .pl summary .n{margin-left:auto;font-size:12px;color:var(--dim)}
+  .pl .tracks{padding:0 14px 12px}
+  .tr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:14px}
+  .tr .ar{color:var(--dim);font-size:12px}
+  .tr .x{margin-left:auto;font-size:13px}
+  .tr.del{opacity:.4;text-decoration:line-through}
+  .tr.del .x{text-decoration:none;opacity:1}
+  .prog{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:14px;display:none}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b),var(--ok));transition:width .3s}
+  #log{margin-top:12px;font-size:13px;line-height:1.8;color:var(--dim);max-height:220px;overflow:auto}
+  #log .ok{color:var(--ok)} #log .bad{color:var(--bad)}
+  .hidden{display:none!important}
+  @media(max-width:640px){.wrap{padding:22px 14px 60px}.card{padding:16px}.grid{grid-template-columns:1fr}
+    .song{grid-template-columns:20px 1fr 1fr 26px;gap:6px}.song .sz{display:none}
+    input[type=text],input[type=password],select,textarea{font-size:16px}#drop{padding:26px 14px}}
+</style>
+</head>
+<body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <h1>🎛 音樂<span>管理後台</span></h1>
+  <p class="sub">把歌拖進來、選歌單，按一下就會上傳到 GitHub 並更新網站。<a href="./" target="_blank">打開我的音樂網站 →</a></p>
+
+  <!-- 1. 連線 -->
+  <div class="card" id="connCard">
+    <h2><span class="num">1</span>連線到 GitHub</h2>
+    <div class="grid">
+      <div><label>GitHub 帳號</label><input type="text" id="owner" placeholder="例如 comefromsky-bot"></div>
+      <div><label>Repository 名稱</label><input type="text" id="repo" placeholder="my-music"></div>
+      <div><label>分支（通常是 main）</label><input type="text" id="branch" value="main"></div>
+      <div><label>Access Token（只存在你這台電腦的瀏覽器）</label><input type="password" id="token" placeholder="github_pat_..."></div>
+    </div>
+    <div class="row">
+      <label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="remember" checked> 記住這台電腦</label>
+      <button class="btn" id="connect">連線</button>
+      <button class="ghost hidden" id="logout">登出並清除 Token</button>
+      <span class="status" id="connStatus"></span>
+    </div>
+  </div>
+
+  <!-- 2. 加歌 -->
+  <div class="card" id="addCard">
+    <h2><span class="num">2</span>加入新歌</h2>
+    <div id="drop">
+      <div class="big">🎵</div>
+      <div>把音樂檔拖到這裡，或<b>點一下選擇檔案</b></div>
+      <div class="small" style="margin-top:4px">iPhone：點一下會開啟「檔案」App，可多選</div>
+      <div class="small" style="margin-top:6px">支援 mp3、m4a、ogg、wav…；檔名「演出者 - 歌名」會自動拆開</div>
+    </div>
+    <input type="file" id="fileIn" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple hidden>
+    <div class="songs" id="songs"></div>
+
+    <div class="grid" style="margin-top:16px">
+      <div><label>放進哪個歌單</label><select id="target"></select></div>
+      <div id="newNameBox"><label>新歌單名稱</label><input type="text" id="newName" placeholder="例如：雨天"></div>
+      <div id="descBox"><label>歌單說明（可留空）</label><input type="text" id="desc" placeholder="例如：下雨天適合聽的歌"></div>
+      <div id="coverBox"><label>歌單封面圖（可留空，jpg/png）</label><input type="file" id="cover" accept="image/*" style="font-size:13px;color:var(--dim)"></div>
+    </div>
+  </div>
+
+  <!-- 3. 目前歌單 -->
+  <div class="card">
+    <h2><span class="num">3</span>目前網站上的歌單</h2>
+    <div id="lists"><p class="small">連線後會顯示。</p></div>
+    <p class="small" style="margin-top:6px">按 ✕ 可以把歌標記為刪除（會連檔案一起刪），再按一次可以取消。</p>
+  </div>
+
+  <!-- 4. 送出 -->
+  <div class="card">
+    <h2><span class="num">4</span>上傳並更新網站</h2>
+    <div class="row" style="margin-top:0">
+      <button class="btn" id="go" disabled>🚀 上傳並更新網站</button>
+      <span class="small" id="summary"></span>
+    </div>
+    <div class="prog" id="prog"><i></i></div>
+    <div id="log"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PALETTE = ['#ff5fa2','#4f7cff','#a855f7','#ff7a45','#22d3ee','#f43f5e','#10b981','#fb923c'];
+const AUDIO_EXT = /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let cfg = {};
+let data = {playlists: []};   // 目前 repo 裡的 playlists.json
+let pending = [];             // 待上傳 {file,title,artist}
+let toDelete = new Set();     // 待刪除的 src
+let connected = false;
+
+// ---------- 設定 ----------
+function loadCfg(){
+  let saved = {};
+  try{ saved = JSON.parse(localStorage.getItem('music-admin') || '{}'); }catch(e){}
+  // 如果是在 xxx.github.io/repo/ 上打開，自動帶入帳號與 repo
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  $('owner').value = saved.owner || (m ? m[1] : '');
+  $('repo').value = saved.repo || (m ? location.pathname.split('/')[1] || '' : '');
+  $('branch').value = saved.branch || 'main';
+  $('token').value = saved.token || '';
+  if (saved.token) connect();
+}
+function readCfg(){
+  cfg = {owner:$('owner').value.trim(), repo:$('repo').value.trim(), branch:$('branch').value.trim()||'main', token:$('token').value.trim()};
+  if ($('remember').checked){ try{ localStorage.setItem('music-admin', JSON.stringify(cfg)); }catch(e){} }
+}
+
+// ---------- GitHub API ----------
+async function gh(path, opt = {}){
+  const r = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`, {
+    ...opt,
+    headers: {'Authorization':`Bearer ${cfg.token}`, 'Accept':'application/vnd.github+json',
+              'X-GitHub-Api-Version':'2022-11-28', ...(opt.body ? {'Content-Type':'application/json'} : {}), ...(opt.headers||{})}
+  });
+  if (!r.ok){
+    let msg = ''; try{ msg = (await r.json()).message; }catch(e){}
+    const hint = {401:'Token 錯誤或已過期', 403:'Token 沒有寫入權限', 404:'找不到這個帳號/repository/分支', 409:'repository 是空的'}[r.status] || '';
+    throw new Error(`${r.status} ${hint} ${msg}`.trim());
+  }
+  return r;
+}
+
+async function connect(){
+  readCfg();
+  if (!cfg.owner || !cfg.repo || !cfg.token){ setStatus('請填完帳號、repository 和 Token', 'bad'); return; }
+  setStatus('連線中…');
+  try{
+    await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`);
+    try{
+      const r = await gh(`/contents/playlists.json?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, {headers:{Accept:'application/vnd.github.raw+json'}});
+      data = JSON.parse(await r.text());
+      if (!Array.isArray(data.playlists)) data = {playlists: []};
+    }catch(e){
+      if (!String(e.message).startsWith('404')) throw e;
+      data = {playlists: []};
+    }
+    connected = true; toDelete.clear();
+    setStatus(`✓ 已連線：${cfg.owner}/${cfg.repo}`, 'ok');
+    $('logout').classList.remove('hidden');
+    renderTargets(); renderLists(); refresh();
+  }catch(e){
+    connected = false; setStatus('✗ ' + e.message, 'bad'); refresh();
+  }
+}
+function setStatus(t, cls=''){ $('connStatus').textContent = t; $('connStatus').className = 'status ' + cls; }
+
+$('connect').onclick = connect;
+$('logout').onclick = () => {
+  try{ localStorage.removeItem('music-admin'); }catch(e){}
+  $('token').value = ''; connected = false; data = {playlists:[]};
+  $('logout').classList.add('hidden'); setStatus('已登出'); renderTargets(); renderLists(); refresh();
+};
+
+// ---------- 加歌 ----------
+const drop = $('drop');
+drop.onclick = () => $('fileIn').click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); };
+$('fileIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+
+function addFiles(list){
+  for (const f of list){
+    if (!AUDIO_EXT.test(f.name) && !f.type.startsWith('audio/')) continue;
+    const stem = f.name.replace(/\.[^.]+$/, '');
+    const [artist, title] = stem.includes(' - ') ? stem.split(/ - (.+)/) : ['', stem];
+    pending.push({file:f, title:title.trim(), artist:artist.trim()});
+  }
+  renderSongs(); refresh();
+}
+function renderSongs(){
+  $('songs').innerHTML = pending.map((s,i) => {
+    const mb = s.file.size/1048576;
+    return `<div class="song">
+      <span class="i">${i+1}</span>
+      <input type="text" value="${esc(s.title)}" data-i="${i}" data-k="title" placeholder="歌名">
+      <input type="text" class="art" value="${esc(s.artist)}" data-i="${i}" data-k="artist" placeholder="演出者">
+      <span class="sz ${mb>90?'warn':''}">${mb.toFixed(1)} MB</span>
+      <button class="x" data-rm="${i}" title="移除">✕</button></div>`;
+  }).join('');
+  $('songs').querySelectorAll('input').forEach(inp => inp.oninput = () => pending[inp.dataset.i][inp.dataset.k] = inp.value);
+  $('songs').querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { pending.splice(+b.dataset.rm,1); renderSongs(); refresh(); });
+}
+
+function renderTargets(){
+  const cur = $('target').value;
+  $('target').innerHTML = data.playlists.map((p,i) => `<option value="${i}">${esc(p.name)}（${p.tracks.length} 首）</option>`).join('')
+    + `<option value="new">＋ 建立新歌單…</option>`;
+  $('target').value = [...$('target').options].some(o => o.value === cur) ? cur : (data.playlists.length ? '0' : 'new');
+  onTarget();
+}
+function onTarget(){
+  const isNew = $('target').value === 'new';
+  $('newNameBox').classList.toggle('hidden', !isNew);
+  const p = data.playlists[+$('target').value];
+  $('desc').value = isNew ? '' : (p?.description || '');
+  refresh();
+}
+$('target').onchange = onTarget;
+$('newName').oninput = refresh;
+
+// ---------- 目前歌單 ----------
+function renderLists(){
+  if (!connected){ $('lists').innerHTML = '<p class="small">連線後會顯示。</p>'; return; }
+  if (!data.playlists.length){ $('lists').innerHTML = '<p class="small">還沒有任何歌單，從上面加第一批歌吧。</p>'; return; }
+  $('lists').innerHTML = data.playlists.map((p,i) => `
+    <details class="pl"><summary><span class="dot" style="background:${PALETTE[i%PALETTE.length]}"></span><b>${esc(p.name)}</b>
+      <span class="n">${p.tracks.length} 首</span></summary>
+      <div class="tracks">${p.tracks.map(t => `
+        <div class="tr ${toDelete.has(t.src)?'del':''}"><span>${esc(t.title)}</span><span class="ar">${esc(t.artist||'')}</span>
+        <button class="x" data-del="${esc(t.src)}" title="刪除">✕</button></div>`).join('') || '<p class="small">（空的）</p>'}
+      </div></details>`).join('');
+  $('lists').querySelectorAll('[data-del]').forEach(b => b.onclick = e => {
+    const s = b.dataset.del; toDelete.has(s) ? toDelete.delete(s) : toDelete.add(s);
+    const open = [...$('lists').querySelectorAll('details')].map(d => d.open);
+    renderLists(); $('lists').querySelectorAll('details').forEach((d,k) => d.open = open[k]); refresh();
+  });
+}
+
+function refresh(){
+  const isNew = $('target').value === 'new';
+  const needName = pending.length && isNew && !$('newName').value.trim();
+  const hasWork = pending.length || toDelete.size || descChanged() || $('cover').files.length;
+  $('go').disabled = !connected || !hasWork || needName;
+  const parts = [];
+  if (!connected) parts.push('請先在第 1 步連線');
+  if (pending.length) parts.push(`新增 ${pending.length} 首`);
+  if (toDelete.size) parts.push(`刪除 ${toDelete.size} 首`);
+  if (needName) parts.push('（請填新歌單名稱）');
+  $('summary').textContent = parts.join('、');
+}
+function descChanged(){
+  const t = $('target').value; if (t === 'new') return false;
+  return (data.playlists[+t]?.description || '') !== $('desc').value;
+}
+$('desc').oninput = refresh;
+$('cover').onchange = refresh;
+
+// ---------- 上傳 ----------
+const safe = s => s.replace(/[\\/:*?"<>|#%{}^~\[\]`]/g, '').replace(/\s+/g, ' ').trim() || 'untitled';
+const encPath = p => p.split('/').map(encodeURIComponent).join('/');
+const decPath = p => { try{ return decodeURIComponent(p); }catch(e){ return p; } };
+const toB64 = file => new Promise((ok, no) => {
+  const fr = new FileReader();
+  fr.onload = () => ok(fr.result.slice(fr.result.indexOf(',') + 1));
+  fr.onerror = () => no(fr.error); fr.readAsDataURL(file);
+});
+const utf8b64 = s => { const b = new TextEncoder().encode(s); let x = ''; b.forEach(c => x += String.fromCharCode(c)); return btoa(x); };
+function log(t, cls=''){ $('log').insertAdjacentHTML('beforeend', `<div class="${cls}">${esc(t)}</div>`); $('log').scrollTop = 1e9; }
+function prog(v){ $('prog').style.display = 'block'; $('prog').firstElementChild.style.width = v + '%'; }
+
+$('go').onclick = async () => {
+  $('go').disabled = true; $('log').innerHTML = ''; prog(2);
+  try{
+    const next = JSON.parse(JSON.stringify(data));
+    const tree = [];
+
+    // 目標歌單
+    let pl = null;
+    const touchTarget = pending.length || $('cover').files.length || descChanged();
+    if (touchTarget){
+      if ($('target').value === 'new'){
+        const name = $('newName').value.trim();
+        pl = next.playlists.find(p => p.name === name);
+        if (!pl){ pl = {name, description:'', cover:'', tracks:[]}; next.playlists.push(pl); }
+      } else pl = next.playlists[+$('target').value];
+      pl.description = $('desc').value.trim();
+    }
+    const folder = pl ? `music/${safe(pl.name)}` : '';
+
+    // 刪除
+    if (toDelete.size){
+      for (const p of next.playlists) p.tracks = p.tracks.filter(t => !toDelete.has(t.src));
+      for (const src of toDelete) if (!/^https?:/.test(src)) tree.push({path:decPath(src), mode:'100644', type:'blob', sha:null});
+      log(`🗑 準備刪除 ${toDelete.size} 首`);
+    }
+
+    // 已存在的路徑（避免同名覆蓋）
+    const used = new Set(next.playlists.flatMap(p => p.tracks.map(t => decPath(t.src))));
+    const steps = pending.length + ($('cover').files.length ? 1 : 0) + 3;
+    let done = 0;
+    const tick = () => prog(Math.round(++done / steps * 100));
+
+    // 上傳每首歌（先做成 blob）
+    for (const s of pending){
+      if (s.file.size > 95*1048576){ log(`✗ 跳過「${s.title}」：超過 95MB，GitHub 不接受`, 'bad'); tick(); continue; }
+      const ext = (s.file.name.match(/\.[^.]+$/) || ['.mp3'])[0].toLowerCase();
+      const base = safe(s.artist ? `${s.artist} - ${s.title}` : s.title);
+      let path = `${folder}/${base}${ext}`, n = 2;
+      while (used.has(path)) path = `${folder}/${base} (${n++})${ext}`;
+      used.add(path);
+      log(`⬆ 上傳中：${s.title}（${(s.file.size/1048576).toFixed(1)} MB）`);
+      const blob = await (await gh('/git/blobs', {method:'POST', body:JSON.stringify({content: await toB64(s.file), encoding:'base64'})})).json();
+      tree.push({path, mode:'100644', type:'blob', sha:blob.sha});
+      pl.tracks.push({title:s.title.trim() || base, artist:s.artist.trim(), src:encPath(path)});
+      tick();
+    }
+
+    // 封面
+    if ($('cover').files.length){
+      const f = $('cover').files[0];
+      const path = `${folder}/cover${(f.name.match(/\.[^.]+$/) || ['.jpg'])[0].toLowerCase()}`;
+      log('🖼 上傳封面…');
+      const blob = await (await gh('/git/blobs', {method:'POST', body:JSON.stringify({content: await toB64(f), encoding:'base64'})})).json();
+      tree.push({path, mode:'100644', type:'blob', sha:blob.sha});
+      pl.cover = encPath(path) + '?v=' + Date.now();
+      tick();
+    }
+
+    // playlists.json + 一次 commit
+    tree.push({path:'playlists.json', mode:'100644', type:'blob', content: JSON.stringify(next, null, 2)});
+    log('📝 更新歌單…');
+    const ref = await (await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`)).json();
+    const head = await (await gh(`/git/commits/${ref.object.sha}`)).json(); tick();
+    const newTree = await (await gh('/git/trees', {method:'POST', body:JSON.stringify({base_tree:head.tree.sha, tree})})).json(); tick();
+    const msg = [pending.length && `新增 ${pending.length} 首到「${pl.name}」`, toDelete.size && `刪除 ${toDelete.size} 首`].filter(Boolean).join('、') || '更新歌單';
+    const commit = await (await gh('/git/commits', {method:'POST', body:JSON.stringify({message:msg, tree:newTree.sha, parents:[ref.object.sha]})})).json();
+    await gh(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, {method:'PATCH', body:JSON.stringify({sha:commit.sha})});
+    tick(); prog(100);
+
+    data = next; pending = []; toDelete.clear(); $('cover').value = ''; $('newName').value = '';
+    renderSongs(); renderTargets(); if (pl){ $('target').value = String(data.playlists.findIndex(p => p.name === pl.name)); onTarget(); } renderLists();
+    log(`✓ 完成！約 1 分鐘後網站會更新：https://${cfg.owner}.github.io/${cfg.repo}/`, 'ok');
+  }catch(e){
+    log('✗ 失敗：' + e.message + '（網站沒有被改動，可以再按一次）', 'bad');
+  }
+  refresh();
+};
+
+loadCfg(); renderTargets(); refresh();
+</script>
+</body>
+</html>
