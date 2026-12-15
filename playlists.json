@@ -14,6 +14,11 @@
           "title": "Evening Resolve",
           "artist": "",
           "src": "music/%E6%94%BE%E9%AC%86/Evening%20Resolve.mp3"
+        },
+        {
+          "title": "Rain-Washed Kyoto",
+          "artist": "Comfromsky",
+          "src": "music/%E6%94%BE%E9%AC%86/Comfromsky%20-%20Rain-Washed%20Kyoto.mp3"
         }
       ]
     },
@@ -22,11 +27,6 @@
       "description": "",
       "cover": "",
       "tracks": [
-        {
-          "title": "Rain-Washed Kyoto",
-          "artist": "Comfromsky",
-          "src": "music/%E6%97%85%E8%A1%8C/Comfromsky%20-%20Rain-Washed%20Kyoto.mp3"
-        },
         {
           "title": "Peaceful Train Journey",
           "artist": "Comfromsky",
