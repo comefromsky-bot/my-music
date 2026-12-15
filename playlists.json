@@ -26,6 +26,23 @@
           "src": "music/%E6%94%BE%E9%AC%86/sunlight_on_the_dash.mp3"
         }
       ]
+    },
+    {
+      "name": "旅行",
+      "description": "",
+      "cover": "",
+      "tracks": [
+        {
+          "title": "Rain-Washed Kyoto",
+          "artist": "Comfromsky",
+          "src": "music/%E6%97%85%E8%A1%8C/Comfromsky%20-%20Rain-Washed%20Kyoto.mp3"
+        },
+        {
+          "title": "Peaceful Train Journey",
+          "artist": "Comfromsky",
+          "src": "music/%E6%97%85%E8%A1%8C/Comfromsky%20-%20Peaceful%20Train%20Journey.mp3"
+        }
+      ]
     }
   ]
 }
