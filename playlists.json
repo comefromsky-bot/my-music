@@ -6,24 +6,14 @@
       "cover": "",
       "tracks": [
         {
-          "title": "Horizon Lift",
+          "title": "Evening Resolve 2",
           "artist": "",
-          "src": "music/%E6%94%BE%E9%AC%86/Horizon%20Lift.mp3"
+          "src": "music/%E6%94%BE%E9%AC%86/Evening%20Resolve%202.mp3"
         },
         {
-          "title": "Horizon's Call",
+          "title": "Evening Resolve",
           "artist": "",
-          "src": "music/%E6%94%BE%E9%AC%86/Horizon%27s%20Call.mp3"
-        },
-        {
-          "title": "Peaceful Train Journey 2",
-          "artist": "",
-          "src": "music/%E6%94%BE%E9%AC%86/Peaceful%20Train%20Journey%202.mp3"
-        },
-        {
-          "title": "sunlight_on_the_dash",
-          "artist": "",
-          "src": "music/%E6%94%BE%E9%AC%86/sunlight_on_the_dash.mp3"
+          "src": "music/%E6%94%BE%E9%AC%86/Evening%20Resolve.mp3"
         }
       ]
     },
@@ -48,14 +38,24 @@
           "src": "music/%E6%97%85%E8%A1%8C/Window%20Seat.mp3"
         },
         {
-          "title": "Evening Resolve 2",
+          "title": "Horizon Lift",
           "artist": "",
-          "src": "music/%E6%97%85%E8%A1%8C/Evening%20Resolve%202.mp3"
+          "src": "music/%E6%97%85%E8%A1%8C/Horizon%20Lift.mp3"
         },
         {
-          "title": "Evening Resolve",
+          "title": "Horizon's Call",
           "artist": "",
-          "src": "music/%E6%97%85%E8%A1%8C/Evening%20Resolve.mp3"
+          "src": "music/%E6%97%85%E8%A1%8C/Horizon's%20Call.mp3"
+        },
+        {
+          "title": "Peaceful Train Journey 2",
+          "artist": "",
+          "src": "music/%E6%97%85%E8%A1%8C/Peaceful%20Train%20Journey%202.mp3"
+        },
+        {
+          "title": "sunlight_on_the_dash",
+          "artist": "",
+          "src": "music/%E6%97%85%E8%A1%8C/sunlight_on_the_dash.mp3"
         }
       ]
     }
