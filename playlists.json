@@ -68,6 +68,18 @@
           "src": "music/%E6%97%85%E8%A1%8C/ComeFromSky%20-%20Morning%20Commute.mp3"
         }
       ]
+    },
+    {
+      "name": "沈思",
+      "description": "",
+      "cover": "",
+      "tracks": [
+        {
+          "title": "Quiet Study Session",
+          "artist": "",
+          "src": "music/%E6%B2%88%E6%80%9D/Quiet%20Study%20Session.mp3"
+        }
+      ]
     }
   ]
 }
