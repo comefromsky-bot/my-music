@@ -95,6 +95,13 @@
           "#86efac"
         ]
       ]
+    },
+    {
+      "name": "夜夏田園",
+      "image": "scenes/scene-mxpbdu68.jpg",
+      "small": "scenes/scene-mxpbdu68-small.jpg",
+      "overlay": "light",
+      "position": "center"
     }
   ]
 }
