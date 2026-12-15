@@ -6,12 +6,21 @@
 <title>我的音樂</title>
 <style>
   :root{
-    --bg:#120d24; --panel:rgba(30,20,60,.55); --line:rgba(255,255,255,.12); --text:#fff8f0; --dim:#c9bfe6;
+    --bg:#120d24; --panel:rgba(12,12,16,.55); --line:rgba(255,255,255,.12); --text:#fff8f0; --dim:#c9bfe6;
     --accent:#ff5fa2; --accent2:#ffb347; --accent-soft:rgba(255,95,162,.2);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
        height:100vh;display:grid;grid-template-rows:1fr;overflow:hidden;position:relative}
+  /* 背景圖：左邊加深，讓文字清楚 */
+  .bgimg{position:fixed;inset:0;z-index:-2;background:#0e1012 url('bg.webp') center right/cover no-repeat}
+  .bgimg::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(20,14,20,.6) 0%,rgba(20,14,20,.3) 45%,rgba(20,14,20,.05) 100%)}
+  .blobs{display:none}
+  @media (max-width:760px){
+    .bgimg{background-image:url('bg-small.webp');background-position:70% center}
+    .bgimg::after{background:rgba(20,14,20,.35)}
+  }
   /* 流動的彩色光暈背景 */
   .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;filter:blur(70px);opacity:.75}
   .blobs i{position:absolute;width:45vmax;height:45vmax;border-radius:50%;animation:float 18s ease-in-out infinite alternate}
@@ -42,21 +51,22 @@
          box-shadow:0 16px 40px -10px var(--accent);transition:all .6s}
   .cover img{width:100%;height:100%;object-fit:cover}
   .head h2{font-size:36px;margin-bottom:8px;font-weight:800}
-  .head p{color:var(--dim);font-size:14px;line-height:1.6}
+  .head p{color:#fff;font-size:14px;line-height:1.6}
+  .head h2,.head p,th{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.5)}
   .play-all{margin-top:14px;padding:10px 24px;border:none;border-radius:22px;background:linear-gradient(90deg,var(--accent),var(--accent2));
             color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 20px -6px var(--accent);transition:transform .15s}
   .play-all:hover{transform:scale(1.05)}
   table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
-  th{text-align:left;color:var(--dim);font-weight:400;font-size:12px;padding:6px 14px}
-  td{padding:12px 14px;background:rgba(255,255,255,.05);transition:background .15s}
+  th{text-align:left;color:#fff;font-weight:400;font-size:12px;padding:6px 14px}
+  td{padding:12px 14px;background:rgba(10,10,14,.55);transition:background .15s}
   td:first-child{border-radius:10px 0 0 10px} td:last-child{border-radius:0 10px 10px 0}
   tr.track{cursor:pointer}
-  tr.track:hover td{background:rgba(255,255,255,.12)}
+  tr.track:hover td{background:rgba(255,255,255,.14)}
   tr.track.playing td{background:var(--accent-soft);color:#fff;font-weight:600}
   tr.track.playing td.idx{color:var(--accent)}
   td.idx{width:44px;font-weight:700;color:hsl(var(--h),90%,70%)} td.art{color:var(--dim)}
   .empty{color:var(--dim);padding:40px 0;text-align:center;line-height:1.8}
-  .player{position:sticky;top:-32px;z-index:5;margin:0 -12px 22px;background:rgba(20,12,45,.75);backdrop-filter:blur(20px);
+  .player{position:sticky;top:-32px;z-index:5;margin:0 -12px 22px;background:rgba(14,14,18,.72);backdrop-filter:blur(20px);
          border:1px solid var(--line);border-radius:16px;padding:14px 22px;display:grid;
          grid-template-columns:1fr 2fr 1fr;align-items:center;gap:20px;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
   .now{display:flex;align-items:center;gap:12px;min-width:0}
@@ -97,6 +107,7 @@
 </style>
 </head>
 <body>
+<div class="bgimg"></div>
 <div class="blobs"><i></i><i></i><i></i><i></i></div>
 <main>
   <aside id="side">
