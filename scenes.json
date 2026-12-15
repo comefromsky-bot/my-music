@@ -63,6 +63,13 @@
           "#6366f1"
         ]
       ]
+    },
+    {
+      "name": "宇宙旅行",
+      "image": "scenes/scene-mxpb7dh2.jpg",
+      "small": "scenes/scene-mxpb7dh2-small.jpg",
+      "overlay": "light",
+      "position": "center"
     }
   ]
 }
