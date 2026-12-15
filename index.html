@@ -13,13 +13,23 @@
   body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
        height:100vh;display:grid;grid-template-rows:1fr;overflow:hidden;position:relative}
   /* 背景圖：左邊加深，讓文字清楚 */
-  .bgimg{position:fixed;inset:0;z-index:-2;background:#0e1012 url('bg.webp') center right/cover no-repeat}
+  .bgimg{position:fixed;inset:0;z-index:-2;background:#0e1012 var(--bg-url,none) var(--bg-pos,center right)/cover no-repeat;transition:opacity .5s}
+  .bgimg.fade{opacity:0}
   .bgimg::after{content:"";position:absolute;inset:0;
     background:linear-gradient(90deg,rgba(20,14,20,.6) 0%,rgba(20,14,20,.3) 45%,rgba(20,14,20,.05) 100%)}
+  body.ov-dark .bgimg::after{background:linear-gradient(90deg,rgba(8,9,11,.85) 0%,rgba(8,9,11,.55) 45%,rgba(8,9,11,.2) 100%)}
   .blobs{display:none}
+  .scene{margin:22px 8px 0}
+  .scene select{width:100%;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);
+    color:var(--text);font-size:13px;font-family:inherit;cursor:pointer}
+  .scene select:focus{outline:none;border-color:var(--accent)}
+  .scene select option{background:#1b1a22}
   @media (max-width:760px){
-    .bgimg{background-image:url('bg-small.webp');background-position:70% center}
-    .bgimg::after{background:rgba(20,14,20,.35)}
+    .bgimg{background-image:var(--bg-small,none);background-position:var(--bg-pos,70% center)}
+    .bgimg::after,body.ov-dark .bgimg::after{background:rgba(12,10,14,.5)}
+    .scene{margin:0;flex-shrink:0}
+    .scene .label{display:none}
+    .scene select{width:auto;padding:8px 10px}
   }
   /* 流動的彩色光暈背景 */
   .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;filter:blur(70px);opacity:.75}
@@ -114,6 +124,7 @@
     <h1>♪ 我的<span>音樂</span></h1>
     <div class="label">歌單</div>
     <div id="lists"></div>
+    <div class="scene"><div class="label">情境</div><select id="scene" title="更換情境"></select></div>
     <button class="local-btn" id="localBtn">＋ 播放電腦裡的音樂</button>
     <input type="file" id="localFiles" accept="audio/*" multiple hidden>
   </aside>
@@ -162,10 +173,11 @@ let qPos = -1;           // 正在播放第幾首
 let queueFrom = null;    // 正在播放的是哪個歌單
 let shuffle = false, repeat = 0; // 0 關、1 整個歌單、2 單曲
 
-const PALETTE = [
+const DEFAULT_PALETTE = [
   ['#ff5fa2','#ffb347'], ['#4f7cff','#2ee6c5'], ['#a855f7','#ff5fa2'], ['#ff7a45','#ffd23f'],
   ['#22d3ee','#a3e635'], ['#f43f5e','#a855f7'], ['#10b981','#4f7cff'], ['#fb923c','#f43f5e']
 ];
+let PALETTE = DEFAULT_PALETTE;
 const colors = i => PALETTE[i % PALETTE.length];
 function applyTheme(i){
   const [a,b] = colors(i), r = document.documentElement.style;
@@ -288,7 +300,35 @@ $('localFiles').onchange = e => {
   showList(i);
 };
 
-load();
+// ---------- 情境 ----------
+let scenes = [];
+async function loadScenes(){
+  try{ scenes = (await (await fetch('scenes.json', {cache:'no-cache'})).json()).scenes || []; }catch(e){ scenes = []; }
+  const box = $('scene').parentElement;
+  if (!scenes.length){ box.hidden = true; return; }
+  $('scene').innerHTML = scenes.map((sc,i) => `<option value="${i}">${esc(sc.name)}</option>`).join('');
+  let saved = 0; try{ saved = +(localStorage.getItem('music-scene') || 0); }catch(e){}
+  applyScene(saved < scenes.length ? saved : 0, false);
+}
+function applyScene(i, animate = true){
+  const sc = scenes[i]; if (!sc) return;
+  $('scene').value = String(i);
+  const bg = document.querySelector('.bgimg');
+  const set = () => {
+    bg.style.setProperty('--bg-url', `url('${sc.image}')`);
+    bg.style.setProperty('--bg-small', `url('${sc.small || sc.image}')`);
+    bg.style.setProperty('--bg-pos', sc.position || 'center');
+    document.body.classList.toggle('ov-dark', sc.overlay === 'dark');
+    PALETTE = sc.palette && sc.palette.length ? sc.palette : DEFAULT_PALETTE;
+    if (playlists.length){ renderLists(); applyTheme(viewIdx); }
+    bg.classList.remove('fade');
+  };
+  if (animate){ bg.classList.add('fade'); setTimeout(set, 300); } else set();
+  try{ localStorage.setItem('music-scene', String(i)); }catch(e){}
+}
+$('scene').onchange = e => applyScene(+e.target.value);
+
+loadScenes().then(load);
 </script>
 </body>
 </html>
