@@ -11,7 +11,7 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
-       height:100vh;display:grid;grid-template-rows:1fr auto;overflow:hidden;position:relative}
+       height:100vh;display:grid;grid-template-rows:1fr;overflow:hidden;position:relative}
   /* 流動的彩色光暈背景 */
   .blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;filter:blur(70px);opacity:.75}
   .blobs i{position:absolute;width:45vmax;height:45vmax;border-radius:50%;animation:float 18s ease-in-out infinite alternate}
@@ -56,8 +56,9 @@
   tr.track.playing td.idx{color:var(--accent)}
   td.idx{width:44px;font-weight:700;color:hsl(var(--h),90%,70%)} td.art{color:var(--dim)}
   .empty{color:var(--dim);padding:40px 0;text-align:center;line-height:1.8}
-  footer{background:rgba(20,12,45,.7);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:14px 24px;display:grid;
-         grid-template-columns:1fr 2fr 1fr;align-items:center;gap:20px}
+  .player{position:sticky;top:-32px;z-index:5;margin:0 -12px 22px;background:rgba(20,12,45,.75);backdrop-filter:blur(20px);
+         border:1px solid var(--line);border-radius:16px;padding:14px 22px;display:grid;
+         grid-template-columns:1fr 2fr 1fr;align-items:center;gap:20px;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
   .now{display:flex;align-items:center;gap:12px;min-width:0}
   .eq{display:flex;gap:3px;align-items:flex-end;height:22px;flex-shrink:0}
   .eq b{width:4px;border-radius:2px;background:linear-gradient(var(--accent2),var(--accent));height:30%}
@@ -91,7 +92,7 @@
     section{padding:20px}
     .cover{width:96px;height:96px;font-size:34px;border-radius:14px} .head h2{font-size:24px}
     td.art,th.art{display:none}
-    footer{grid-template-columns:1fr;gap:10px} .vol{display:none}
+    .player{grid-template-columns:1fr;gap:10px;top:-20px;margin:0 0 18px;padding:12px 16px} .vol{display:none}
   }
 </style>
 </head>
@@ -114,6 +115,20 @@
         <button class="play-all" id="playAll">▶ 全部播放</button>
       </div>
     </div>
+<div class="player">
+      <div class="now"><div class="eq"><b></b><b></b><b></b><b></b></div><div style="min-width:0"><div class="t" id="nowT">尚未播放</div><div class="a" id="nowA"></div></div></div>
+      <div class="ctrl">
+        <div class="btns">
+          <button id="shuffle" title="隨機播放">⤮</button>
+          <button id="prev" title="上一首">⏮</button>
+          <button class="main" id="play" title="播放/暫停">▶</button>
+          <button id="next" title="下一首">⏭</button>
+          <button id="repeat" title="循環：關">↻</button>
+        </div>
+        <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="100" value="0" step="0.1"><span id="dur">0:00</span></div>
+      </div>
+      <div class="vol">🔈<input type="range" id="volume" min="0" max="1" step="0.01" value="0.8"></div>
+    </div>
     <table>
       <thead><tr><th>#</th><th>歌名</th><th class="art">演出者</th></tr></thead>
       <tbody id="tracks"></tbody>
@@ -122,20 +137,7 @@
   </section>
 </main>
 
-<footer>
-  <div class="now"><div class="eq"><b></b><b></b><b></b><b></b></div><div style="min-width:0"><div class="t" id="nowT">尚未播放</div><div class="a" id="nowA"></div></div></div>
-  <div class="ctrl">
-    <div class="btns">
-      <button id="shuffle" title="隨機播放">⤮</button>
-      <button id="prev" title="上一首">⏮</button>
-      <button class="main" id="play" title="播放/暫停">▶</button>
-      <button id="next" title="下一首">⏭</button>
-      <button id="repeat" title="循環：關">↻</button>
-    </div>
-    <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="100" value="0" step="0.1"><span id="dur">0:00</span></div>
-  </div>
-  <div class="vol">🔈<input type="range" id="volume" min="0" max="1" step="0.01" value="0.8"></div>
-</footer>
+
 
 <audio id="audio" preload="metadata"></audio>
 
