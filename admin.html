@@ -63,6 +63,11 @@
   .tr .ar{color:var(--dim);font-size:12px}
   .tr .x{margin-left:auto;font-size:13px}
   .tr.del{opacity:.4;text-decoration:line-through}
+  .tr .mv,.allmv{width:auto;padding:4px 8px;font-size:12px;border-radius:8px;margin-left:auto}
+  .tr .mv + .x{margin-left:4px}
+  .tr.moving{color:var(--b)}
+  .tr.moving .mv{border-color:var(--b);color:var(--b)}
+  .plbar{display:flex;gap:8px;align-items:center;padding:4px 0 10px;font-size:12px;color:var(--dim)}
   .tr.del .x{text-decoration:none;opacity:1}
   .prog{height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:14px;display:none}
   .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b),var(--ok));transition:width .3s}
@@ -121,7 +126,7 @@
   <div class="card">
     <h2><span class="num">3</span>目前網站上的歌單</h2>
     <div id="lists"><p class="small">連線後會顯示。</p></div>
-    <p class="small" style="margin-top:6px">按 ✕ 可以把歌標記為刪除（會連檔案一起刪），再按一次可以取消。</p>
+    <p class="small" style="margin-top:6px">「移動到…」可以把歌搬到別的歌單（不用重新上傳）；按 ✕ 標記刪除，再按一次取消。搬空的歌單會自動移除。</p>
   </div>
 
   <!-- 4. 送出 -->
@@ -146,6 +151,7 @@ let cfg = {};
 let data = {playlists: []};   // 目前 repo 裡的 playlists.json
 let pending = [];             // 待上傳 {file,title,artist}
 let toDelete = new Set();     // 待刪除的 src
+let moves = new Map();        // 待移動 src → 目標歌單名稱
 let connected = false;
 
 // ---------- 設定 ----------
@@ -194,7 +200,7 @@ async function connect(){
       if (!String(e.message).startsWith('404')) throw e;
       data = {playlists: []};
     }
-    connected = true; toDelete.clear();
+    connected = true; toDelete.clear(); moves.clear();
     setStatus(`✓ 已連線：${cfg.owner}/${cfg.repo}`, 'ok');
     $('logout').classList.remove('hidden');
     renderTargets(); renderLists(); refresh();
@@ -263,28 +269,44 @@ $('newName').oninput = refresh;
 function renderLists(){
   if (!connected){ $('lists').innerHTML = '<p class="small">連線後會顯示。</p>'; return; }
   if (!data.playlists.length){ $('lists').innerHTML = '<p class="small">還沒有任何歌單，從上面加第一批歌吧。</p>'; return; }
+  const others = i => data.playlists.map((q,k) => k===i ? '' : `<option value="${esc(q.name)}">→ ${esc(q.name)}</option>`).join('');
   $('lists').innerHTML = data.playlists.map((p,i) => `
-    <details class="pl"><summary><span class="dot" style="background:${PALETTE[i%PALETTE.length]}"></span><b>${esc(p.name)}</b>
+    <details class="pl" ${p.tracks.some(t => moves.has(t.src)||toDelete.has(t.src)) ? 'open' : ''}><summary><span class="dot" style="background:${PALETTE[i%PALETTE.length]}"></span><b>${esc(p.name)}</b>
       <span class="n">${p.tracks.length} 首</span></summary>
-      <div class="tracks">${p.tracks.map(t => `
-        <div class="tr ${toDelete.has(t.src)?'del':''}"><span>${esc(t.title)}</span><span class="ar">${esc(t.artist||'')}</span>
+      <div class="tracks">
+        ${p.tracks.length && data.playlists.length > 1 ? `<div class="plbar">整個歌單移到
+          <select class="allmv" data-pl="${i}"><option value="">選擇…</option>${others(i)}<option value="__none">（取消全部移動）</option></select></div>` : ''}
+        ${p.tracks.map(t => `
+        <div class="tr ${toDelete.has(t.src)?'del':''} ${moves.has(t.src)?'moving':''}"><span>${esc(t.title)}</span><span class="ar">${esc(t.artist||'')}</span>
+        ${data.playlists.length > 1 ? `<select class="mv" data-src="${esc(t.src)}"><option value="">移動到…</option>${others(i)}</select>` : '<span style="margin-left:auto"></span>'}
         <button class="x" data-del="${esc(t.src)}" title="刪除">✕</button></div>`).join('') || '<p class="small">（空的）</p>'}
       </div></details>`).join('');
-  $('lists').querySelectorAll('[data-del]').forEach(b => b.onclick = e => {
-    const s = b.dataset.del; toDelete.has(s) ? toDelete.delete(s) : toDelete.add(s);
-    const open = [...$('lists').querySelectorAll('details')].map(d => d.open);
-    renderLists(); $('lists').querySelectorAll('details').forEach((d,k) => d.open = open[k]); refresh();
+  $('lists').querySelectorAll('.mv').forEach(sel => {
+    sel.value = moves.get(sel.dataset.src) || '';
+    sel.onchange = () => { sel.value ? moves.set(sel.dataset.src, sel.value) : moves.delete(sel.dataset.src); rerenderLists(); };
   });
+  $('lists').querySelectorAll('.allmv').forEach(sel => sel.onchange = () => {
+    for (const t of data.playlists[+sel.dataset.pl].tracks) sel.value === '__none' ? moves.delete(t.src) : moves.set(t.src, sel.value);
+    rerenderLists();
+  });
+  $('lists').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const s = b.dataset.del; toDelete.has(s) ? toDelete.delete(s) : toDelete.add(s); rerenderLists();
+  });
+}
+function rerenderLists(){
+  const open = [...$('lists').querySelectorAll('details')].map(d => d.open);
+  renderLists(); $('lists').querySelectorAll('details').forEach((d,k) => d.open = open[k] || d.open); refresh();
 }
 
 function refresh(){
   const isNew = $('target').value === 'new';
   const needName = pending.length && isNew && !$('newName').value.trim();
-  const hasWork = pending.length || toDelete.size || descChanged() || $('cover').files.length;
+  const hasWork = pending.length || toDelete.size || moves.size || descChanged() || $('cover').files.length;
   $('go').disabled = !connected || !hasWork || needName;
   const parts = [];
   if (!connected) parts.push('請先在第 1 步連線');
   if (pending.length) parts.push(`新增 ${pending.length} 首`);
+  if (moves.size) parts.push(`移動 ${[...moves.keys()].filter(k => !toDelete.has(k)).length} 首`);
   if (toDelete.size) parts.push(`刪除 ${toDelete.size} 首`);
   if (needName) parts.push('（請填新歌單名稱）');
   $('summary').textContent = parts.join('、');
@@ -314,6 +336,9 @@ $('go').onclick = async () => {
   try{
     const next = JSON.parse(JSON.stringify(data));
     const tree = [];
+    const ref = await (await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`)).json();
+    const head = await (await gh(`/git/commits/${ref.object.sha}`)).json();
+    const before = new Set(next.playlists.filter(p => p.tracks.length).map(p => p.name));
 
     // 目標歌單
     let pl = null;
@@ -337,6 +362,30 @@ $('go').onclick = async () => {
 
     // 已存在的路徑（避免同名覆蓋）
     const used = new Set(next.playlists.flatMap(p => p.tracks.map(t => decPath(t.src))));
+    // 移動（直接沿用原本的檔案，不用重新上傳）
+    const realMoves = [...moves].filter(([src]) => !toDelete.has(src));
+    if (realMoves.length){
+      log(`🔀 準備移動 ${realMoves.length} 首…`);
+      const all = await (await gh(`/git/trees/${head.tree.sha}?recursive=1`)).json();
+      const shaOf = new Map(all.tree.filter(e => e.type === 'blob').map(e => [e.path, e.sha]));
+      for (const [src, targetName] of realMoves){
+        const from = next.playlists.find(p => p.tracks.some(t => t.src === src));
+        const to = next.playlists.find(p => p.name === targetName);
+        if (!from || !to || from === to) continue;
+        const t = from.tracks.find(x => x.src === src);
+        const oldPath = decPath(src), sha = shaOf.get(oldPath);
+        if (!sha){ log(`✗ 找不到「${t.title}」的檔案，已略過`, 'bad'); continue; }
+        const file = oldPath.split('/').pop(), dot = file.lastIndexOf('.');
+        const base = dot > 0 ? file.slice(0, dot) : file, ext = dot > 0 ? file.slice(dot) : '';
+        let path = `music/${safe(to.name)}/${file}`, n = 2;
+        while (used.has(path) && path !== oldPath) path = `music/${safe(to.name)}/${base} (${n++})${ext}`;
+        used.delete(oldPath); used.add(path);
+        tree.push({path:oldPath, mode:'100644', type:'blob', sha:null}, {path, mode:'100644', type:'blob', sha});
+        from.tracks = from.tracks.filter(x => x !== t);
+        to.tracks.push({...t, src:encPath(path)});
+      }
+    }
+
     const steps = pending.length + ($('cover').files.length ? 1 : 0) + 3;
     let done = 0;
     const tick = () => prog(Math.round(++done / steps * 100));
@@ -368,18 +417,19 @@ $('go').onclick = async () => {
     }
 
     // playlists.json + 一次 commit
+    const emptied = next.playlists.filter(p => !p.tracks.length && before.has(p.name));
+    if (emptied.length){ next.playlists = next.playlists.filter(p => !emptied.includes(p)); log(`🧹 移除已經空掉的歌單：${emptied.map(p => p.name).join('、')}`); }
     tree.push({path:'playlists.json', mode:'100644', type:'blob', content: JSON.stringify(next, null, 2)});
     log('📝 更新歌單…');
-    const ref = await (await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`)).json();
-    const head = await (await gh(`/git/commits/${ref.object.sha}`)).json(); tick();
+    tick();
     const newTree = await (await gh('/git/trees', {method:'POST', body:JSON.stringify({base_tree:head.tree.sha, tree})})).json(); tick();
-    const msg = [pending.length && `新增 ${pending.length} 首到「${pl.name}」`, toDelete.size && `刪除 ${toDelete.size} 首`].filter(Boolean).join('、') || '更新歌單';
+    const msg = [pending.length && `新增 ${pending.length} 首到「${pl.name}」`, realMoves.length && `移動 ${realMoves.length} 首`, toDelete.size && `刪除 ${toDelete.size} 首`].filter(Boolean).join('、') || '更新歌單';
     const commit = await (await gh('/git/commits', {method:'POST', body:JSON.stringify({message:msg, tree:newTree.sha, parents:[ref.object.sha]})})).json();
     await gh(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, {method:'PATCH', body:JSON.stringify({sha:commit.sha})});
     tick(); prog(100);
 
-    data = next; pending = []; toDelete.clear(); $('cover').value = ''; $('newName').value = '';
-    renderSongs(); renderTargets(); if (pl){ $('target').value = String(data.playlists.findIndex(p => p.name === pl.name)); onTarget(); } renderLists();
+    data = next; pending = []; toDelete.clear(); moves.clear(); $('cover').value = ''; $('newName').value = '';
+    renderSongs(); renderTargets(); if (pl && data.playlists.some(p => p.name === pl.name)){ $('target').value = String(data.playlists.findIndex(p => p.name === pl.name)); onTarget(); } renderLists();
     log(`✓ 完成！約 1 分鐘後網站會更新：https://${cfg.owner}.github.io/${cfg.repo}/`, 'ok');
   }catch(e){
     log('✗ 失敗：' + e.message + '（網站沒有被改動，可以再按一次）', 'bad');
