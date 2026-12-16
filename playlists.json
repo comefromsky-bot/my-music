@@ -80,6 +80,18 @@
           "src": "music/%E6%B2%88%E6%80%9D/Quiet%20Study%20Session.mp3"
         }
       ]
+    },
+    {
+      "name": "浪漫",
+      "description": "",
+      "cover": "",
+      "tracks": [
+        {
+          "title": "Morning Café Light",
+          "artist": "ComeFromSky",
+          "src": "music/%E6%B5%AA%E6%BC%AB/ComeFromSky%20-%20Morning%20Cafe%CC%81%20Light.mp3"
+        }
+      ]
     }
   ]
 }
