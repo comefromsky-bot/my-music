@@ -102,6 +102,31 @@
       "small": "scenes/scene-mxpbdu68-small.jpg",
       "overlay": "light",
       "position": "center"
+    },
+    {
+      "name": "城市孤獨",
+      "image": "scenes/scene-mxq6lg9j.webp",
+      "small": "scenes/scene-mxq6lg9j-small.webp",
+      "overlay": "light",
+      "position": "center",
+      "palette": [
+        [
+          "#6366f1",
+          "#a78bfa"
+        ],
+        [
+          "#3b82f6",
+          "#22d3ee"
+        ],
+        [
+          "#8b5cf6",
+          "#ec4899"
+        ],
+        [
+          "#0ea5e9",
+          "#6366f1"
+        ]
+      ]
     }
   ]
 }
