@@ -152,6 +152,31 @@
           "#6366f1"
         ]
       ]
+    },
+    {
+      "name": "星空指揮",
+      "image": "scenes/scene-mxq7m6kj.webp",
+      "small": "scenes/scene-mxq7m6kj-small.webp",
+      "overlay": "light",
+      "position": "center",
+      "palette": [
+        [
+          "#d4a24c",
+          "#f3d98b"
+        ],
+        [
+          "#b8860b",
+          "#e8c07a"
+        ],
+        [
+          "#c9a86a",
+          "#8fa89b"
+        ],
+        [
+          "#e0b05a",
+          "#c97b4a"
+        ]
+      ]
     }
   ]
 }
