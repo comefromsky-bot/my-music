@@ -105,6 +105,13 @@
   .player{border-color:rgba(255,255,255,.18)}
   .player .now,.player .bar,.player .btns button:not(.main),.player .vol{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6)}
   .player input[type=range]{background:linear-gradient(90deg,var(--accent),var(--accent2)) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.35)}
+  /* 線上人數 */
+  .online{display:inline-flex;align-items:center;gap:7px;margin:-10px 8px 18px;padding:5px 12px;border-radius:20px;
+          background:rgba(46,230,197,.12);border:1px solid rgba(46,230,197,.35);font-size:12px;color:#c9fff3}
+  .online[hidden]{display:none}
+  .online i{width:8px;height:8px;border-radius:50%;background:#2ee6c5;box-shadow:0 0 8px #2ee6c5;animation:pulse 1.8s ease-in-out infinite}
+  .online b{color:#fff}
+  @keyframes pulse{50%{opacity:.35}}
   /* 等化器（右上角小面板） */
   .eqp{margin-left:auto;align-self:flex-start;width:290px;flex-shrink:0;background:rgba(14,14,18,.72);backdrop-filter:blur(18px);
        border:1px solid var(--line);border-radius:14px;padding:10px 12px 8px;box-shadow:0 10px 30px -12px rgba(0,0,0,.6)}
@@ -130,6 +137,7 @@
     main{grid-template-columns:1fr;grid-template-rows:auto 1fr}
     aside{border-right:none;border-bottom:1px solid var(--line);padding:14px;display:flex;gap:8px;overflow-x:auto;align-items:center}
     aside h1,aside .label{display:none}
+    .online{margin:0;flex-shrink:0;padding:6px 10px;white-space:nowrap}
     #lists{display:flex;gap:8px;flex-shrink:0}
     .pl{flex-shrink:0;padding:8px 14px;margin:0} .pl .n{display:none}
     .local-btn{margin:0;width:auto;flex-shrink:0;white-space:nowrap;padding:8px 12px}
@@ -147,6 +155,7 @@
 <main>
   <aside id="side">
     <h1>♪ 我的<span>音樂</span></h1>
+    <div class="online" id="online" hidden><i></i><span id="onlineN">1</span> 人正在聽</div>
     <div class="label">歌單</div>
     <div id="lists"></div>
     <div class="scene"><div class="label">情境</div><select id="scene" title="更換情境"></select></div>
@@ -438,6 +447,35 @@ try{
 applyEq();
 
 loadScenes().then(load);
+</script>
+<script src="online-config.js"></script>
+<script type="module">
+// ---------- 線上人數（Firebase Realtime Database）----------
+const cfg = window.FIREBASE_CONFIG;
+if (cfg && cfg.apiKey && cfg.databaseURL){
+  try{
+    const V = '10.12.2';
+    const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const { getDatabase, ref, push, set, onValue, onDisconnect, serverTimestamp } =
+      await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
+    const db = getDatabase(initializeApp(cfg));
+    const listRef = ref(db, 'online');
+    let me = null;
+    // 連上時登記自己，離開（關分頁、斷線）時自動移除
+    onValue(ref(db, '.info/connected'), async snap => {
+      if (snap.val() !== true) return;
+      me = me || push(listRef);
+      await onDisconnect(me).remove();
+      await set(me, { t: serverTimestamp() });
+    });
+    onValue(listRef, snap => {
+      const n = Math.max(1, snap.size);
+      document.getElementById('onlineN').innerHTML = `<b>${n}</b>`;
+      document.getElementById('online').title = n === 1 ? '目前只有你' : `包含你在內共 ${n} 人`;
+      document.getElementById('online').hidden = false;
+    });
+  }catch(e){ console.warn('線上人數無法啟動', e); }
+}
 </script>
 </body>
 </html>
