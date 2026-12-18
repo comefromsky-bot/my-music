@@ -177,6 +177,31 @@
           "#c97b4a"
         ]
       ]
+    },
+    {
+      "name": "古街的變化",
+      "image": "scenes/scene-mxt3llem.webp",
+      "small": "scenes/scene-mxt3llem-small.webp",
+      "overlay": "light",
+      "position": "center",
+      "palette": [
+        [
+          "#f97316",
+          "#fbbf24"
+        ],
+        [
+          "#ef4444",
+          "#f97316"
+        ],
+        [
+          "#f59e0b",
+          "#fde047"
+        ],
+        [
+          "#fb7185",
+          "#fb923c"
+        ]
+      ]
     }
   ]
 }
