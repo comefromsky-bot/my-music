@@ -138,6 +138,10 @@
   <div class="card">
     <h2><span class="num">3</span>目前網站上的歌單</h2>
     <div id="lists"><p class="small">連線後會顯示。</p></div>
+    <div class="row hidden" id="dateRow" style="margin:4px 0 8px">
+      <button class="ghost" id="fillDates">📅 補上舊歌的新增日期</button>
+      <span class="small" id="dateInfo"></span>
+    </div>
     <p class="small" style="margin-top:6px">「移動到…」可以把歌搬到別的歌單（不用重新上傳）；按 ✕ 標記刪除，再按一次取消。搬空的歌單會自動移除。</p>
   </div>
 
@@ -300,6 +304,7 @@ $('newName').oninput = refresh;
 
 // ---------- 目前歌單 ----------
 function renderLists(){
+  setTimeout(updateDateRow);
   if (!connected){ $('lists').innerHTML = '<p class="small">連線後會顯示。</p>'; return; }
   if (!data.playlists.length){ $('lists').innerHTML = '<p class="small">還沒有任何歌單，從上面加第一批歌吧。</p>'; return; }
   const others = i => data.playlists.map((q,k) => k===i ? '' : `<option value="${esc(q.name)}">→ ${esc(q.name)}</option>`).join('');
@@ -326,6 +331,39 @@ function renderLists(){
     const s = b.dataset.del; toDelete.has(s) ? toDelete.delete(s) : toDelete.add(s); rerenderLists();
   });
 }
+function updateDateRow(){
+  const n = connected ? data.playlists.reduce((k,p) => k + p.tracks.filter(t => !t.added && !/^https?:/.test(t.src)).length, 0) : 0;
+  $('dateRow').classList.toggle('hidden', !n);
+  $('dateInfo').textContent = n ? `有 ${n} 首歌還沒有日期，會依當初上傳到 GitHub 的時間補上` : '';
+}
+$('fillDates').onclick = async () => {
+  if (pending.length || toDelete.size || moves.size){ alert('請先完成或取消目前的上傳／刪除／移動，再補日期'); return; }
+  const btn = $('fillDates'); btn.disabled = true; $('log').innerHTML = '';
+  try{
+    const next = JSON.parse(JSON.stringify(data));
+    const todo = next.playlists.flatMap(p => p.tracks).filter(t => !t.added && !/^https?:/.test(t.src));
+    let done = 0, got = 0;
+    for (const t of todo){
+      const path = decPath(t.src);
+      $('dateInfo').textContent = `查詢中 ${++done}/${todo.length}：${t.title}`;
+      const list = await (await gh(`/commits?path=${encodeURIComponent(path)}&sha=${encodeURIComponent(cfg.branch)}&per_page=100`)).json();
+      const first = list[list.length - 1];
+      const when = first && (first.commit.author?.date || first.commit.committer?.date);
+      if (when){ t.added = when; got++; }
+    }
+    if (!got){ $('dateInfo').textContent = '查不到日期'; btn.disabled = false; return; }
+    const ref = await (await gh(`/git/ref/heads/${encodeURIComponent(cfg.branch)}`)).json();
+    const head = await (await gh(`/git/commits/${ref.object.sha}`)).json();
+    const tree = await (await gh('/git/trees', {method:'POST', body:JSON.stringify({base_tree:head.tree.sha,
+      tree:[{path:'playlists.json', mode:'100644', type:'blob', content:JSON.stringify(next, null, 2)}]})})).json();
+    const commit = await (await gh('/git/commits', {method:'POST', body:JSON.stringify({message:`補上 ${got} 首歌的新增日期`, tree:tree.sha, parents:[ref.object.sha]})})).json();
+    await gh(`/git/refs/heads/${encodeURIComponent(cfg.branch)}`, {method:'PATCH', body:JSON.stringify({sha:commit.sha})});
+    data = next; renderLists(); updateDateRow();
+    log(`✓ 已補上 ${got} 首歌的日期，約 1 分鐘後網站會顯示「最近新增」`, 'ok');
+  }catch(e){ $('dateInfo').textContent = '✗ 失敗：' + e.message; }
+  btn.disabled = false;
+};
+
 function rerenderLists(){
   const open = [...$('lists').querySelectorAll('details')].map(d => d.open);
   renderLists(); $('lists').querySelectorAll('details').forEach((d,k) => d.open = open[k] || d.open); refresh();
@@ -434,7 +472,7 @@ $('go').onclick = async () => {
       log(`⬆ 上傳中：${s.title}（${(s.file.size/1048576).toFixed(1)} MB）`);
       const blob = await (await gh('/git/blobs', {method:'POST', body:JSON.stringify({content: await toB64(s.file), encoding:'base64'})})).json();
       tree.push({path, mode:'100644', type:'blob', sha:blob.sha});
-      pl.tracks.push({title:s.title.trim() || base, artist:s.artist.trim(), src:encPath(path)});
+      pl.tracks.push({title:s.title.trim() || base, artist:s.artist.trim(), src:encPath(path), added:new Date().toISOString()});
       tick();
     }
 

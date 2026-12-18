@@ -105,6 +105,20 @@
   .player{border-color:rgba(255,255,255,.18)}
   .player .now,.player .bar,.player .btns button:not(.main),.player .vol{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6)}
   .player input[type=range]{background:linear-gradient(90deg,var(--accent),var(--accent2)) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.35)}
+  /* 最近新增 */
+  .recent{align-self:flex-start;width:300px;flex-shrink:1;min-width:220px;margin-left:12px;padding:10px 12px;border-radius:14px;
+          background:rgba(14,14,18,.35);border:1px solid rgba(255,255,255,.14)}
+  .recent[hidden]{display:none}
+  .rtitle{font-size:12px;color:var(--dim);margin-bottom:6px;letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  .ritem{display:flex;align-items:center;gap:10px;padding:6px 6px;border-radius:9px;cursor:pointer;transition:background .15s}
+  .ritem:hover{background:rgba(255,255,255,.1)}
+  .ritem .rd{font-size:11px;font-weight:700;color:var(--accent2);flex-shrink:0;width:42px;text-align:center;
+             background:rgba(0,0,0,.35);border-radius:6px;padding:3px 0;line-height:1.25}
+  .ritem .rd small{display:block;font-size:9px;font-weight:400;color:var(--dim)}
+  .ritem .rt{min-width:0;flex:1}
+  .ritem .rt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  .ritem .rt span{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ritem .rp{opacity:0;color:var(--accent);font-size:13px} .ritem:hover .rp{opacity:1}
   /* 線上人數 */
   .online{display:inline-flex;align-items:center;gap:7px;margin:-10px 8px 18px;padding:5px 12px;border-radius:20px;
           background:rgba(46,230,197,.12);border:1px solid rgba(46,230,197,.35);font-size:12px;color:#c9fff3}
@@ -143,7 +157,7 @@
     .local-btn{margin:0;width:auto;flex-shrink:0;white-space:nowrap;padding:8px 12px}
     section{padding:20px}
     .cover{width:96px;height:96px;font-size:34px;border-radius:14px} .head h2{font-size:24px}
-    .head{flex-wrap:wrap} .eqp{width:100%;margin-left:0}
+    .head{flex-wrap:wrap} .eqp{width:100%;margin-left:0} .recent{width:100%;margin-left:0;flex-shrink:0}
     td.art,th.art{display:none}
     .player{grid-template-columns:1fr;gap:10px;top:-20px;margin:0 0 18px;padding:12px 16px} .vol{display:none}
   }
@@ -169,6 +183,10 @@
         <h2 id="plName">載入中…</h2>
         <p id="plDesc"></p>
         <button class="play-all" id="playAll">▶ 全部播放</button>
+      </div>
+      <div class="recent" id="recent" hidden>
+        <div class="rtitle">🆕 最近新增</div>
+        <div id="recentList"></div>
       </div>
       <div class="eqp" id="eqPanel" hidden>
         <div class="eqtop">
@@ -240,7 +258,22 @@ async function load(){
     $('plDesc').textContent = '請用網址（GitHub Pages 或本機伺服器）開啟，直接雙擊 index.html 會被瀏覽器擋住。';
   }
   renderLists();
+  renderRecent();
   if (playlists.length) showList(0);
+}
+
+function renderRecent(){
+  const all = [];
+  playlists.forEach((p,i) => { if (!p.local) p.tracks.forEach((t,j) => { if (t.added) all.push({t, i, j, d:new Date(t.added)}); }); });
+  const top = all.filter(x => !isNaN(x.d)).sort((a,b) => b.d - a.d).slice(0, 3);
+  $('recent').hidden = !top.length;
+  $('recentList').innerHTML = top.map(x => `<div class="ritem" data-i="${x.i}" data-j="${x.j}" title="播放">
+      <div class="rd">${x.d.getMonth()+1}/${x.d.getDate()}<small>${x.d.getFullYear()}</small></div>
+      <div class="rt"><b>${esc(x.t.title)}</b><span>${esc(x.t.artist ? x.t.artist + ' · ' : '')}${esc(playlists[x.i].name)}</span></div>
+      <span class="rp">▶</span></div>`).join('');
+  $('recentList').querySelectorAll('.ritem').forEach(el => el.onclick = () => {
+    const i = +el.dataset.i, j = +el.dataset.j; showList(i); startList(i, j);
+  });
 }
 
 function renderLists(){
