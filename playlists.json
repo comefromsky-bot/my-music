@@ -27,7 +27,7 @@
     },
     {
       "name": "旅行",
-      "description": "感受古街在時代長河中的起落",
+      "description": "在旅程中的偶遇與分離",
       "cover": "music/%E6%97%85%E8%A1%8C/cover.jpeg?v=1797604707868",
       "tracks": [
         {
@@ -71,6 +71,12 @@
           "artist": "",
           "src": "music/%E6%97%85%E8%A1%8C/%E5%8F%A4%E8%A1%97%E9%A2%A8%E8%8F%AF.mp3",
           "added": "2026-12-18T14:38:26.058Z"
+        },
+        {
+          "title": "悠久的旅程",
+          "artist": "",
+          "src": "music/%E6%97%85%E8%A1%8C/%E6%82%A0%E4%B9%85%E7%9A%84%E6%97%85%E7%A8%8B.mp3",
+          "added": "2026-12-18T15:00:52.642Z"
         }
       ]
     },
