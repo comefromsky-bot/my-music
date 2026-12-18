@@ -27,8 +27,8 @@
     },
     {
       "name": "旅行",
-      "description": "",
-      "cover": "",
+      "description": "感受古街在時代長河中的起落",
+      "cover": "music/%E6%97%85%E8%A1%8C/cover.jpeg?v=1797604707868",
       "tracks": [
         {
           "title": "Peaceful Train Journey",
@@ -65,6 +65,12 @@
           "artist": "",
           "src": "music/%E6%97%85%E8%A1%8C/sunlight_on_the_dash.mp3",
           "added": "2026-12-15T11:58:15Z"
+        },
+        {
+          "title": "古街風華",
+          "artist": "",
+          "src": "music/%E6%97%85%E8%A1%8C/%E5%8F%A4%E8%A1%97%E9%A2%A8%E8%8F%AF.mp3",
+          "added": "2026-12-18T14:38:26.058Z"
         }
       ]
     },
