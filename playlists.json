@@ -8,17 +8,20 @@
         {
           "title": "Evening Resolve 2",
           "artist": "",
-          "src": "music/%E6%94%BE%E9%AC%86/Evening%20Resolve%202.mp3"
+          "src": "music/%E6%94%BE%E9%AC%86/Evening%20Resolve%202.mp3",
+          "added": "2026-12-15T11:58:15Z"
         },
         {
           "title": "Evening Resolve",
           "artist": "",
-          "src": "music/%E6%94%BE%E9%AC%86/Evening%20Resolve.mp3"
+          "src": "music/%E6%94%BE%E9%AC%86/Evening%20Resolve.mp3",
+          "added": "2026-12-15T11:58:15Z"
         },
         {
           "title": "Rain-Washed Kyoto",
           "artist": "Comfromsky",
-          "src": "music/%E6%94%BE%E9%AC%86/Comfromsky%20-%20Rain-Washed%20Kyoto.mp3"
+          "src": "music/%E6%94%BE%E9%AC%86/Comfromsky%20-%20Rain-Washed%20Kyoto.mp3",
+          "added": "2026-12-15T12:26:08Z"
         }
       ]
     },
@@ -30,32 +33,38 @@
         {
           "title": "Peaceful Train Journey",
           "artist": "Comfromsky",
-          "src": "music/%E6%97%85%E8%A1%8C/Comfromsky%20-%20Peaceful%20Train%20Journey.mp3"
+          "src": "music/%E6%97%85%E8%A1%8C/Comfromsky%20-%20Peaceful%20Train%20Journey.mp3",
+          "added": "2026-12-15T00:16:31Z"
         },
         {
           "title": "Window Seat",
           "artist": "",
-          "src": "music/%E6%97%85%E8%A1%8C/Window%20Seat.mp3"
+          "src": "music/%E6%97%85%E8%A1%8C/Window%20Seat.mp3",
+          "added": "2026-12-15T09:53:31Z"
         },
         {
           "title": "Horizon Lift",
           "artist": "",
-          "src": "music/%E6%97%85%E8%A1%8C/Horizon%20Lift.mp3"
+          "src": "music/%E6%97%85%E8%A1%8C/Horizon%20Lift.mp3",
+          "added": "2026-12-15T11:58:15Z"
         },
         {
           "title": "Horizon's Call",
           "artist": "",
-          "src": "music/%E6%97%85%E8%A1%8C/Horizon's%20Call.mp3"
+          "src": "music/%E6%97%85%E8%A1%8C/Horizon's%20Call.mp3",
+          "added": "2026-12-15T11:58:15Z"
         },
         {
           "title": "Peaceful Train Journey 2",
           "artist": "",
-          "src": "music/%E6%97%85%E8%A1%8C/Peaceful%20Train%20Journey%202.mp3"
+          "src": "music/%E6%97%85%E8%A1%8C/Peaceful%20Train%20Journey%202.mp3",
+          "added": "2026-12-15T11:58:15Z"
         },
         {
           "title": "sunlight_on_the_dash",
           "artist": "",
-          "src": "music/%E6%97%85%E8%A1%8C/sunlight_on_the_dash.mp3"
+          "src": "music/%E6%97%85%E8%A1%8C/sunlight_on_the_dash.mp3",
+          "added": "2026-12-15T11:58:15Z"
         }
       ]
     },
@@ -67,7 +76,8 @@
         {
           "title": "Quiet Study Session",
           "artist": "",
-          "src": "music/%E6%B2%88%E6%80%9D/Quiet%20Study%20Session.mp3"
+          "src": "music/%E6%B2%88%E6%80%9D/Quiet%20Study%20Session.mp3",
+          "added": "2026-12-15T22:00:32Z"
         }
       ]
     },
@@ -79,12 +89,14 @@
         {
           "title": "Morning Café Light",
           "artist": "ComeFromSky",
-          "src": "music/%E6%B5%AA%E6%BC%AB/ComeFromSky%20-%20Morning%20Cafe%CC%81%20Light.mp3"
+          "src": "music/%E6%B5%AA%E6%BC%AB/ComeFromSky%20-%20Morning%20Cafe%CC%81%20Light.mp3",
+          "added": "2026-12-16T14:48:58Z"
         },
         {
           "title": "Morning Commute",
           "artist": "ComeFromSky",
-          "src": "music/%E6%B5%AA%E6%BC%AB/ComeFromSky%20-%20Morning%20Commute.mp3"
+          "src": "music/%E6%B5%AA%E6%BC%AB/ComeFromSky%20-%20Morning%20Commute.mp3",
+          "added": "2026-12-16T14:53:14Z"
         }
       ]
     }
