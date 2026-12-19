@@ -1,6 +1,31 @@
 {
   "scenes": [
     {
+      "name": "星空頂樓",
+      "image": "scenes/scene-mxp94cau.webp",
+      "small": "scenes/scene-mxp94cau-small.webp",
+      "overlay": "light",
+      "position": "center",
+      "palette": [
+        [
+          "#6366f1",
+          "#a78bfa"
+        ],
+        [
+          "#3b82f6",
+          "#22d3ee"
+        ],
+        [
+          "#8b5cf6",
+          "#ec4899"
+        ],
+        [
+          "#0ea5e9",
+          "#6366f1"
+        ]
+      ]
+    },
+    {
       "name": "🌃 城市夜景",
       "image": "scenes/city.webp",
       "small": "scenes/city-small.webp",
@@ -36,31 +61,6 @@
         [
           "#e0b05a",
           "#c97b4a"
-        ]
-      ]
-    },
-    {
-      "name": "星空頂樓",
-      "image": "scenes/scene-mxp94cau.webp",
-      "small": "scenes/scene-mxp94cau-small.webp",
-      "overlay": "light",
-      "position": "center",
-      "palette": [
-        [
-          "#6366f1",
-          "#a78bfa"
-        ],
-        [
-          "#3b82f6",
-          "#22d3ee"
-        ],
-        [
-          "#8b5cf6",
-          "#ec4899"
-        ],
-        [
-          "#0ea5e9",
-          "#6366f1"
         ]
       ]
     },
