@@ -112,9 +112,9 @@
   .rtitle{font-size:12px;color:var(--dim);margin-bottom:6px;letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.8)}
   .ritem{display:flex;align-items:center;gap:10px;padding:6px 6px;border-radius:9px;cursor:pointer;transition:background .15s}
   .ritem:hover{background:rgba(255,255,255,.1)}
-  .ritem .rd{font-size:11px;font-weight:700;color:var(--accent2);flex-shrink:0;width:42px;text-align:center;
+  .ritem .rd,.bitem .rd{font-size:11px;font-weight:700;color:var(--accent2);flex-shrink:0;width:42px;text-align:center;
              background:rgba(0,0,0,.35);border-radius:6px;padding:3px 0;line-height:1.25}
-  .ritem .rd small{display:block;font-size:9px;font-weight:400;color:var(--dim)}
+  .ritem .rd small,.bitem .rd small{display:block;font-size:9px;font-weight:400;color:var(--dim)}
   .ritem .rt{min-width:0;flex:1}
   .ritem .rt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.8)}
   .ritem .rt span{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -128,6 +128,13 @@
   .ext-link img{display:none}
   .ext-link span{margin-left:auto;font-size:12px;opacity:.85}
   .ext-link:hover{transform:translateY(-1px);border-color:var(--accent)}
+  /* 部落格最新文章 */
+  .blogbox{margin:10px 8px 0;padding:10px 10px 6px;border-radius:12px;background:rgba(14,14,18,.35);border:1px solid rgba(255,255,255,.14)}
+  .blogbox[hidden]{display:none}
+  .bitem{display:flex;align-items:center;gap:9px;padding:6px 4px;border-radius:9px;color:var(--text);text-decoration:none;transition:background .15s}
+  .bitem:hover{background:rgba(255,255,255,.1)}
+  .bitem .bt{flex:1;min-width:0;font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .bitem:hover .bt{color:var(--accent2)}
   /* 線上人數 */
   .online{display:inline-flex;align-items:center;gap:7px;margin:-10px 8px 18px;padding:5px 12px;border-radius:20px;
           background:rgba(46,230,197,.12);border:1px solid rgba(46,230,197,.35);font-size:12px;color:#c9fff3}
@@ -166,6 +173,7 @@
     .local-btn{margin:0;width:auto;flex-shrink:0;white-space:nowrap;padding:8px 12px}
     .ext-link{margin:0;flex-shrink:0;white-space:nowrap;height:auto;padding:5px 12px 5px 5px;align-items:center;background:rgba(255,255,255,.06);border-radius:20px;font-size:13px;font-weight:500;text-shadow:none}
     .ext-link::before{display:none}
+    section .blogbox{margin:0 0 18px}
     .ext-link img{display:block;width:26px;height:26px;border-radius:50%;object-fit:cover}
     section{padding:20px}
     .cover{width:96px;height:96px;font-size:34px;border-radius:14px} .head h2{font-size:24px}
@@ -188,6 +196,10 @@
     <button class="local-btn" id="localBtn">＋ 播放電腦裡的音樂</button>
     <input type="file" id="localFiles" accept="audio/*" multiple hidden>
     <a class="ext-link" href="https://comefromsky-bot.github.io/my-blog/" target="_blank" rel="noopener"><img src="links/daily-icon.webp" alt=""><b>日常拾光</b><span>↗</span></a>
+    <div class="blogbox" id="blogBox" hidden>
+      <div class="rtitle">📖 日常拾光・最新文章</div>
+      <div id="blogList"></div>
+    </div>
   </aside>
   <section>
     <div class="head">
@@ -288,6 +300,35 @@ function renderRecent(){
     const i = +el.dataset.i, j = +el.dataset.j; showList(i); startList(i, j);
   });
 }
+
+// ---------- 日常拾光最新文章（讀部落格的 RSS）----------
+const BLOG_RSS = 'https://comefromsky-bot.github.io/my-blog/rss.xml';
+async function loadBlog(){
+  try{
+    const r = await fetch(BLOG_RSS, {cache:'no-cache'}); if (!r.ok) return;
+    const xml = new DOMParser().parseFromString(await r.text(), 'text/xml');
+    const items = [...xml.querySelectorAll('item')].map(it => ({
+      title: it.querySelector('title')?.textContent.trim() || '',
+      link:  it.querySelector('link')?.textContent.trim() || '',
+      d:     new Date(it.querySelector('pubDate')?.textContent || '')
+    })).filter(x => x.title && /^https?:/.test(x.link)).sort((a,b) => (b.d||0) - (a.d||0)).slice(0, 3);
+    if (!items.length) return;
+    $('blogList').innerHTML = items.map(x => `<a class="bitem" href="${esc(x.link)}" target="_blank" rel="noopener">
+        <div class="rd">${isNaN(x.d) ? '—' : `${x.d.getMonth()+1}/${x.d.getDate()}<small>${x.d.getFullYear()}</small>`}</div>
+        <div class="bt">${esc(x.title)}</div></a>`).join('');
+    $('blogBox').hidden = false;
+    placeBlog();
+  }catch(e){ /* 部落格讀不到就不顯示 */ }
+}
+// 手機版左側是橫排，改放到歌單標題下方
+const mq = matchMedia('(max-width:760px)');
+function placeBlog(){
+  const box = $('blogBox');
+  if (mq.matches) document.querySelector('.head').after(box);
+  else $('blogBox').previousElementSibling?.classList?.contains('ext-link') || document.querySelector('.ext-link').after(box);
+}
+mq.addEventListener?.('change', placeBlog);
+loadBlog();
 
 function renderLists(){
   $('lists').innerHTML = playlists.map((p,i) =>
