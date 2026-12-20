@@ -119,6 +119,12 @@
   .ritem .rt b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.8)}
   .ritem .rt span{display:block;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ritem .rp{opacity:0;color:var(--accent);font-size:13px} .ritem:hover .rp{opacity:1}
+  /* 外部連結 */
+  .ext-link{display:flex;align-items:center;gap:8px;margin:10px 8px 0;padding:10px 12px;border-radius:8px;
+            background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13px;transition:all .15s}
+  .ext-link span{margin-left:auto;color:var(--dim);font-size:12px}
+  .ext-link:hover{border-color:var(--accent);color:var(--accent)}
+  .ext-link:hover span{color:var(--accent)}
   /* 線上人數 */
   .online{display:inline-flex;align-items:center;gap:7px;margin:-10px 8px 18px;padding:5px 12px;border-radius:20px;
           background:rgba(46,230,197,.12);border:1px solid rgba(46,230,197,.35);font-size:12px;color:#c9fff3}
@@ -155,6 +161,7 @@
     #lists{display:flex;gap:8px;flex-shrink:0}
     .pl{flex-shrink:0;padding:8px 14px;margin:0} .pl .n{display:none}
     .local-btn{margin:0;width:auto;flex-shrink:0;white-space:nowrap;padding:8px 12px}
+    .ext-link{margin:0;flex-shrink:0;white-space:nowrap;padding:8px 12px}
     section{padding:20px}
     .cover{width:96px;height:96px;font-size:34px;border-radius:14px} .head h2{font-size:24px}
     .head{flex-wrap:wrap} .eqp{width:100%;margin-left:0} .recent{width:100%;margin-left:0;flex-shrink:0}
@@ -175,6 +182,7 @@
     <div class="scene"><div class="label">情境</div><select id="scene" title="更換情境"></select></div>
     <button class="local-btn" id="localBtn">＋ 播放電腦裡的音樂</button>
     <input type="file" id="localFiles" accept="audio/*" multiple hidden>
+    <a class="ext-link" href="https://comefromsky-bot.github.io/my-blog/" target="_blank" rel="noopener">🌿 日常拾光<span>↗</span></a>
   </aside>
   <section>
     <div class="head">
