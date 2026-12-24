@@ -28,7 +28,7 @@
     {
       "name": "旅行",
       "description": "在旅程中的偶遇與分離",
-      "cover": "music/%E6%97%85%E8%A1%8C/cover.jpeg?v=1797604707868",
+      "cover": "music/%E6%97%85%E8%A1%8C/cover.jpeg?v=1798120892460",
       "tracks": [
         {
           "title": "Peaceful Train Journey",
@@ -83,6 +83,12 @@
           "artist": "ComeFromSky",
           "src": "music/%E6%97%85%E8%A1%8C/ComeFromSky%20-%20%E6%B7%B1%E7%A9%BA%E8%88%AA%E8%A1%8C.mp3",
           "added": "2026-12-20T04:52:01.034Z"
+        },
+        {
+          "title": "異國的清晨探險",
+          "artist": "ComeFromSky",
+          "src": "music/%E6%97%85%E8%A1%8C/ComeFromSky%20-%20%E7%95%B0%E5%9C%8B%E7%9A%84%E6%B8%85%E6%99%A8%E6%8E%A2%E9%9A%AA.mp3",
+          "added": "2026-12-24T14:01:30.727Z"
         }
       ]
     },
