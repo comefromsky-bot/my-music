@@ -55,7 +55,8 @@
              border-radius:10px;cursor:pointer;font-size:13px}
   .local-btn:hover{border-color:var(--accent);color:var(--accent)}
   section{overflow-y:auto;padding:32px 40px}
-  .head{display:flex;gap:24px;align-items:flex-end;margin-bottom:28px}
+  .head{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;margin-bottom:28px}
+  .head > div:nth-child(2){flex-shrink:0}
   .cover{width:160px;height:160px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));flex-shrink:0;
          display:flex;align-items:center;justify-content:center;font-size:56px;color:#fff;overflow:hidden;
          box-shadow:0 16px 40px -10px var(--accent);transition:all .6s}
@@ -63,7 +64,7 @@
   .head h2{font-size:36px;margin-bottom:8px;font-weight:800}
   .head p{color:#fff;font-size:14px;line-height:1.6}
   .head h2,.head p,th{text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 12px rgba(0,0,0,.5)}
-  .play-all{margin-top:14px;padding:10px 24px;border:none;border-radius:22px;background:linear-gradient(90deg,var(--accent),var(--accent2));
+  .play-all{white-space:nowrap;margin-top:14px;padding:10px 24px;border:none;border-radius:22px;background:linear-gradient(90deg,var(--accent),var(--accent2));
             color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 20px -6px var(--accent);transition:transform .15s}
   .play-all:hover{transform:scale(1.05)}
   table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px}
@@ -106,7 +107,9 @@
   .player .now,.player .bar,.player .btns button:not(.main),.player .vol{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.6)}
   .player input[type=range]{background:linear-gradient(90deg,var(--accent),var(--accent2)) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.35)}
   /* 最近新增 */
-  .recent{align-self:flex-start;width:300px;flex-shrink:1;min-width:220px;margin-left:12px;padding:10px 12px;border-radius:14px;
+  .feeds{display:flex;gap:12px;flex:1 1 440px;max-width:620px;align-self:flex-start;min-width:0}
+  .feeds:not(:has(> :not([hidden]))){display:none}
+  .recent{flex:1 1 0;min-width:0;padding:10px 12px;border-radius:14px;
           background:rgba(14,14,18,.35);border:1px solid rgba(255,255,255,.14)}
   .recent[hidden]{display:none}
   .rtitle{font-size:12px;color:var(--dim);margin-bottom:6px;letter-spacing:.05em;text-shadow:0 1px 3px rgba(0,0,0,.8)}
@@ -129,7 +132,7 @@
   .ext-link span{margin-left:auto;font-size:12px;opacity:.85}
   .ext-link:hover{transform:translateY(-1px);border-color:var(--accent)}
   /* 部落格最新文章 */
-  .blogbox{margin:10px 8px 0;padding:10px 10px 6px;border-radius:12px;background:rgba(14,14,18,.35);border:1px solid rgba(255,255,255,.14)}
+  .blogbox{flex:1 1 0;min-width:0;padding:10px 12px;border-radius:14px;background:rgba(14,14,18,.35);border:1px solid rgba(255,255,255,.14)}
   .blogbox[hidden]{display:none}
   .bitem{display:flex;align-items:center;gap:9px;padding:6px 4px;border-radius:9px;color:var(--text);text-decoration:none;transition:background .15s}
   .bitem:hover{background:rgba(255,255,255,.1)}
@@ -173,11 +176,10 @@
     .local-btn{margin:0;width:auto;flex-shrink:0;white-space:nowrap;padding:8px 12px}
     .ext-link{margin:0;flex-shrink:0;white-space:nowrap;height:auto;padding:5px 12px 5px 5px;align-items:center;background:rgba(255,255,255,.06);border-radius:20px;font-size:13px;font-weight:500;text-shadow:none}
     .ext-link::before{display:none}
-    section .blogbox{margin:0 0 18px}
     .ext-link img{display:block;width:26px;height:26px;border-radius:50%;object-fit:cover}
     section{padding:20px}
     .cover{width:96px;height:96px;font-size:34px;border-radius:14px} .head h2{font-size:24px}
-    .head{flex-wrap:wrap} .eqp{width:100%;margin-left:0} .recent{width:100%;margin-left:0;flex-shrink:0}
+    .head{flex-wrap:wrap} .eqp{width:100%;margin-left:0} .feeds{flex-direction:column;flex-basis:100%;max-width:none}
     td.art,th.art{display:none}
     .player{grid-template-columns:1fr;gap:10px;top:-20px;margin:0 0 18px;padding:12px 16px} .vol{display:none}
   }
@@ -196,10 +198,6 @@
     <button class="local-btn" id="localBtn">＋ 播放電腦裡的音樂</button>
     <input type="file" id="localFiles" accept="audio/*" multiple hidden>
     <a class="ext-link" href="https://comefromsky-bot.github.io/my-blog/" target="_blank" rel="noopener" style="--img:url('links/daily.webp');--pos:35% 45%"><img src="links/daily-icon.webp" alt=""><b>日常拾光</b><span>↗</span></a>
-    <div class="blogbox" id="blogBox" hidden>
-      <div class="rtitle">📖 日常拾光・最新文章</div>
-      <div id="blogList"></div>
-    </div>
     <a class="ext-link" href="https://comefromsky-bot.github.io/wugu-town/" target="_blank" rel="noopener" style="--img:url('links/wugu.webp');--pos:40% 55%"><img src="links/wugu-icon.webp" alt=""><b>霧谷茶湯</b><span>↗</span></a>
   </aside>
   <section>
@@ -210,9 +208,15 @@
         <p id="plDesc"></p>
         <button class="play-all" id="playAll">▶ 全部播放</button>
       </div>
+      <div class="feeds">
       <div class="recent" id="recent" hidden>
         <div class="rtitle">🆕 最近新增</div>
         <div id="recentList"></div>
+      </div>
+      <div class="blogbox" id="blogBox" hidden>
+        <div class="rtitle">📖 日常拾光・最新文章</div>
+        <div id="blogList"></div>
+      </div>
       </div>
       <div class="eqp" id="eqPanel" hidden>
         <div class="eqtop">
@@ -318,17 +322,8 @@ async function loadBlog(){
         <div class="rd">${isNaN(x.d) ? '—' : `${x.d.getMonth()+1}/${x.d.getDate()}<small>${x.d.getFullYear()}</small>`}</div>
         <div class="bt">${esc(x.title)}</div></a>`).join('');
     $('blogBox').hidden = false;
-    placeBlog();
   }catch(e){ /* 部落格讀不到就不顯示 */ }
 }
-// 手機版左側是橫排，改放到歌單標題下方
-const mq = matchMedia('(max-width:760px)');
-function placeBlog(){
-  const box = $('blogBox');
-  if (mq.matches) document.querySelector('.head').after(box);
-  else document.querySelector('.ext-link').after(box);
-}
-mq.addEventListener?.('change', placeBlog);
 loadBlog();
 
 function renderLists(){
