@@ -121,7 +121,7 @@
   .ritem .rp{opacity:0;color:var(--accent);font-size:13px} .ritem:hover .rp{opacity:1}
   /* 外部連結（圖片卡片） */
   .ext-link{position:relative;display:flex;align-items:flex-end;gap:8px;margin:10px 8px 0;height:78px;padding:10px 12px;border-radius:10px;overflow:hidden;
-            background:#222 url('links/daily.webp') 35% 45%/cover no-repeat;border:1px solid var(--line);color:#fff;text-decoration:none;
+            background:#222 var(--img) var(--pos,center)/cover no-repeat;border:1px solid var(--line);color:#fff;text-decoration:none;
             font-size:14px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.9);transition:transform .15s,border-color .15s}
   .ext-link::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.65))}
   .ext-link > *{position:relative}
@@ -195,11 +195,12 @@
     <div class="scene"><div class="label">情境</div><select id="scene" title="更換情境"></select></div>
     <button class="local-btn" id="localBtn">＋ 播放電腦裡的音樂</button>
     <input type="file" id="localFiles" accept="audio/*" multiple hidden>
-    <a class="ext-link" href="https://comefromsky-bot.github.io/my-blog/" target="_blank" rel="noopener"><img src="links/daily-icon.webp" alt=""><b>日常拾光</b><span>↗</span></a>
+    <a class="ext-link" href="https://comefromsky-bot.github.io/my-blog/" target="_blank" rel="noopener" style="--img:url('links/daily.webp');--pos:35% 45%"><img src="links/daily-icon.webp" alt=""><b>日常拾光</b><span>↗</span></a>
     <div class="blogbox" id="blogBox" hidden>
       <div class="rtitle">📖 日常拾光・最新文章</div>
       <div id="blogList"></div>
     </div>
+    <a class="ext-link" href="https://comefromsky-bot.github.io/wugu-town/" target="_blank" rel="noopener" style="--img:url('links/wugu.webp');--pos:40% 55%"><img src="links/wugu-icon.webp" alt=""><b>霧谷茶湯</b><span>↗</span></a>
   </aside>
   <section>
     <div class="head">
@@ -325,7 +326,7 @@ const mq = matchMedia('(max-width:760px)');
 function placeBlog(){
   const box = $('blogBox');
   if (mq.matches) document.querySelector('.head').after(box);
-  else $('blogBox').previousElementSibling?.classList?.contains('ext-link') || document.querySelector('.ext-link').after(box);
+  else document.querySelector('.ext-link').after(box);
 }
 mq.addEventListener?.('change', placeBlog);
 loadBlog();
